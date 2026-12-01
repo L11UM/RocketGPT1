@@ -1,5 +1,18 @@
 [
   {
+    "date": "2026-12-01",
+    "category": "Product update",
+    "title": "Introducing the MakingGPT model family",
+    "image": "/blog/images/rocketgpt-update.svg",
+    "imageAlt": "A small rocket following a green orbital path against a soft background.",
+    "summary": "MakingGPT is a family of proprietary cloud-hosted language models. MakingGPT Instruct is available today; Preference and Align are planned.",
+    "body": [
+      "MakingGPT is a family of proprietary language models hosted in the cloud. The model family is being developed around instruction-following and human feedback.",
+      "MakingGPT Instruct is currently available. MakingGPT Preference, a planned model for scoring responses using human preferences, and MakingGPT Align, a planned feedback-aligned assistant, are not released yet.",
+      "MakingGPT is distinct from Rocket 2.0, which currently uses a third-party language model service. The local Qwen-based training tools in the MakingGPT project are research tools, not the cloud-hosted MakingGPT models."
+    ]
+  },
+  {
     "date": "2026-11-13",
     "category": "Daily note",
     "image": "/blog/images/daily-note.svg",

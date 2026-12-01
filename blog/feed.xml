@@ -7,6 +7,14 @@
     <description>Product updates and daily notes from RocketGPT.</description>
     <language>en-us</language>
     <item>
+      <title>Introducing the MakingGPT model family</title>
+      <link>https://rocketgpt.net/blog/articles/2026-12-01-introducing-the-makinggpt-model-family.html</link>
+      <guid isPermaLink="true">https://rocketgpt.net/blog/articles/2026-12-01-introducing-the-makinggpt-model-family.html</guid>
+      <description>MakingGPT is a family of proprietary cloud-hosted language models. MakingGPT Instruct is available today; Preference and Align are planned.</description>
+      <category>Product update</category>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
       <title>Make a prompt more specific</title>
       <link>https://rocketgpt.net/blog/articles/2026-11-13-make-a-prompt-more-specific.html</link>
       <guid isPermaLink="true">https://rocketgpt.net/blog/articles/2026-11-13-make-a-prompt-more-specific.html</guid>
