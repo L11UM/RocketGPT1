@@ -200,4 +200,24 @@
     <changefreq>yearly</changefreq>
     <priority>0.5</priority>
   </url>
+  <url>
+    <loc>https://rocketgpt.net/blog/articles/2026-12-05-turn-a-big-goal-into-a-next-step.html</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://rocketgpt.net/blog/articles/2026-12-04-start-with-the-rough-idea.html</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://rocketgpt.net/blog/articles/2026-12-03-give-a-creative-project-a-small-constraint.html</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://rocketgpt.net/blog/articles/2026-12-02-compare-ideas-with-a-clear-framework.html</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>
 </urlset>
