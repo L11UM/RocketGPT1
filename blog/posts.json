@@ -1,5 +1,20 @@
 [
   {
+    "date": "2026-12-09",
+    "category": "Product update",
+    "title": "How we plan to train MakingGPT",
+    "image": "/blog/images/rocketgpt-update.svg",
+    "imageAlt": "A small rocket following a green orbital path against a soft background.",
+    "summary": "Our planned approach to MakingGPT training starts with reviewed instruction examples and explores human feedback and careful evaluation.",
+    "body": [
+      "MakingGPT is a family of proprietary cloud-hosted language models. MakingGPT Instruct is available today; MakingGPT Preference and MakingGPT Align are planned and have not been released.",
+      "Our planned training approach starts with instruction tuning: using carefully reviewed examples of prompts and helpful answers to teach a model to follow instructions. Quality matters more than simply collecting examples, so accuracy, privacy, and consistency should guide the data review.",
+      "A later stage could use human preferences. Reviewers compare answers to the same prompt, and those rankings can help train a preference model. That feedback could then inform a future aligned assistant. These are plans, not a claim that the planned models have been trained or deployed.",
+      "Before a model update is deployed, we plan to evaluate it on independent prompts for correctness, instruction-following, safety, and regressions. Training metrics alone do not prove that a model is more useful or reliable.",
+      "The Qwen-based training tools in the MakingGPT project are separate local research tools, not the cloud-hosted MakingGPT model weights or serving system."
+    ]
+  },
+  {
     "date": "2026-12-05",
     "category": "Daily note",
     "image": "/blog/images/daily-note.svg",
