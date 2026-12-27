@@ -240,4 +240,9 @@
     <changefreq>yearly</changefreq>
     <priority>0.5</priority>
   </url>
+  <url>
+    <loc>https://rocketgpt.net/blog/articles/2026-12-27-the-rocketgpt-mission-practical-ai-built-with-care.html</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>
 </urlset>

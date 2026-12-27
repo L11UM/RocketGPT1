@@ -1,6 +1,26 @@
 [
   {
     "date": "2026-12-27",
+    "category": "Our mission",
+    "title": "The RocketGPT mission: practical AI, built with care",
+    "image": "/blog/images/rocketgpt-update.svg",
+    "imageAlt": "A small rocket following a green orbital path against a soft background.",
+    "summary": "RocketGPT’s mission is to explore and build practical AI products that help people create, communicate, and work through ideas—while being honest about how our tools work and where they still fall short.",
+    "body": [
+      "RocketGPT is an artificial intelligence research and deployment company with a simple ambition: make useful AI experiences that people can understand, try, and put to work. We believe powerful technology matters most when it helps with real tasks, respects the people using it, and is presented honestly.",
+      "Our work began with an idea and grew through experimentation. We have explored creative tools, text and code assistance, image generation, and early AI models. That path is still unfolding. We are a growing effort, not a finished technology company with every answer already solved, and we want our public story to reflect that.",
+      "Rocket 2.0 is one expression of our goal to make AI approachable. It offers focused ways to draft text, generate code, and summarize, translate, rewrite, or find details in text. The current public experience uses a third-party language-model service. It does not execute generated code or browse the web, and responses can be inaccurate. We want people to know these limits so they can decide when and how to use the tool.",
+      "NALL-E explores another creative possibility: turning a written description into an image. It uses a public third-party image service. As with all AI-generated content, results may be unexpected, and users should avoid including private information in prompts sent to outside services.",
+      "MakingGPT represents our work on a family of proprietary cloud-hosted language models. MakingGPT Instruct is available, while MakingGPT Preference and MakingGPT Align remain planned, unreleased stages. Our separate local research tools help us experiment, but those tools are not the production MakingGPT service or its model weights. Clear distinctions like these are part of the trust we hope to earn.",
+      "We want to improve through careful building and evaluation, not through claims that outrun the evidence. That means reviewing model behavior, checking accuracy and instruction-following, considering safety, and learning from failures as well as successes. A promising demo or a training metric is only a starting point; real usefulness takes testing and continued work.",
+      "We also believe people should stay in control. AI can help someone explore possibilities, organize a first draft, or get unstuck, but it does not replace human judgment, expertise, or responsibility. Important facts should be checked. Generated code should be reviewed before use. Sensitive information should not be sent to services unless their privacy practices are understood.",
+      "Our mission is not only to make more capable systems. It is to make thoughtful products around them: experiences with clear purposes, understandable limits, and room to improve. We want to listen to people who use RocketGPT, learn which problems matter to them, and focus our effort where it can make a genuine difference.",
+      "There is a long road ahead for AI, including major open questions about capability, reliability, and safety. We are excited to keep learning and building, but we will not pretend that early models have solved those challenges. Our commitment is to move forward with curiosity, care, and honest communication.",
+      "That is the RocketGPT mission as we see it today: explore what AI can make possible, turn the most useful ideas into practical tools, and keep improving them responsibly. We are grateful to everyone who follows the journey, tries our products, and helps us understand what we should build next."
+    ]
+  },
+  {
+    "date": "2026-12-27",
     "category": "Our vision",
     "title": "Ready to work toward AGI, responsibly",
     "image": "/blog/images/rocketgpt-update.svg",
