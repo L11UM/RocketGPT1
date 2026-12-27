@@ -230,4 +230,9 @@
     <changefreq>yearly</changefreq>
     <priority>0.5</priority>
   </url>
+  <url>
+    <loc>https://rocketgpt.net/blog/articles/2026-12-26-from-a-december-idea-to-early-ai-models.html</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>
 </urlset>

@@ -1,6 +1,19 @@
 [
   {
     "date": "2026-12-26",
+    "category": "Our story",
+    "title": "From a December idea to early AI models",
+    "image": "/blog/images/rocketgpt-update.svg",
+    "imageAlt": "A small rocket following a green orbital path against a soft background.",
+    "summary": "RocketGPT began as an idea we were planning in December 2025. It took months to shape that idea, and the work eventually led us to create early AI models.",
+    "body": [
+      "In December 2025, we were planning the idea for RocketGPT. We had a direction we wanted to explore, but turning it into something real took months of thinking, trying things, and refining what we wanted to build.",
+      "That process kept opening new possibilities. We eventually created early AI models—an important step from imagining what RocketGPT could become to experimenting with models of our own.",
+      "Those early models are a beginning, not the finish line. We’re continuing to learn, improve, and explore what comes next for RocketGPT and MakingGPT."
+    ]
+  },
+  {
+    "date": "2026-12-26",
     "category": "Year in review",
     "title": "2026: A year of early AI models",
     "image": "/blog/images/rocketgpt-update.svg",
