@@ -1,5 +1,18 @@
 [
   {
+    "date": "2026-12-26",
+    "category": "Year in review",
+    "title": "2026: A year of early AI models",
+    "image": "/blog/images/rocketgpt-update.svg",
+    "imageAlt": "A small rocket following a green orbital path against a soft background.",
+    "summary": "In September, we created our early AI models. As 2026 comes to a close, we’re reflecting on how far the work has come and looking ahead to 2027.",
+    "body": [
+      "2026 has been a great year for RocketGPT. In September, we created our early AI models and began exploring what we could build with them. Those first models were an important starting point for our work on MakingGPT.",
+      "Since then, we’ve continued shaping the MakingGPT model family and thinking about how instruction-following and human feedback can help make AI more useful. There is still plenty to learn, and we want to keep building carefully rather than overstate what an early model can do.",
+      "We’re looking forward to 2027: improving our models, learning from people who use our products, and sharing more of what we build. Thank you to everyone who has followed along with RocketGPT this year."
+    ]
+  },
+  {
     "date": "2026-12-09",
     "category": "Product update",
     "title": "How we plan to train MakingGPT",
