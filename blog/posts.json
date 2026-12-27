@@ -1,5 +1,19 @@
 [
   {
+    "date": "2026-12-27",
+    "category": "Our vision",
+    "title": "Ready to work toward AGI, responsibly",
+    "image": "/blog/images/rocketgpt-update.svg",
+    "imageAlt": "A small rocket following a green orbital path against a soft background.",
+    "summary": "We’re ready to take on the long-term challenge of more capable AI. That is an ambition—not a claim that today’s MakingGPT models are AGI-ready.",
+    "body": [
+      "At RocketGPT, we’re excited by the possibility of increasingly capable AI and the work it will take to develop it responsibly. We’re ready to learn, experiment, and improve as we explore that future.",
+      "Being ready to work toward AGI is not the same as saying we have achieved AGI, that our current models are AGI-ready, or that we know how to build it. MakingGPT Instruct is an available language model; our planned Preference and Align stages are not released.",
+      "We believe progress should be matched with careful evaluation, honest communication about limitations, and attention to safety. Our early models are a starting point for research and development—not evidence that the challenges of AGI have been solved.",
+      "The path ahead is uncertain and will take sustained work. We look forward to learning, listening, and building more capable AI thoughtfully."
+    ]
+  },
+  {
     "date": "2026-12-26",
     "category": "Our story",
     "title": "From a December idea to early AI models",
