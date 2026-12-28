@@ -66,6 +66,13 @@
     nlp: ['Make it shorter', 'Turn it into bullet points', 'What should I do next?']
   };
 
+  // Some short button labels need fuller instructions to get a useful reply.
+  const fullRequests = {
+    'Explain it simply': 'Explain the answer in four to six short, everyday sentences for a curious 12-year-old. Use no headings, bullets or technical terms.',
+    'How strong is this evidence?': 'Judge how strong this evidence is: what kinds of studies these are, how large and how recent, whether they agree, and how sure a careful reader should be. Use a few short bullets, then one overall sentence.',
+    'What is still unknown?': 'List the most important questions these papers leave open, using only gaps or limits stated in the abstracts. Use short bullets.'
+  };
+
   let activeTool = 'text';
   let currentRun;
   let currentWork;
@@ -488,7 +495,7 @@
       ? '\n\nKeep using only the papers already provided, and end each claim with its paper number, like [2]. If they do not cover this, say so.'
       : '\n\nApply this to your last result and return the full updated result, or answer directly if it is a question.';
     run(async (signal) => {
-      await addReply(work, ask, `${ask}${rules}`, signal);
+      await addReply(work, ask, `${fullRequests[ask] || ask}${rules}`, signal);
       elements.followUpInput.value = '';
     });
   }
