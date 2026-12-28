@@ -16,7 +16,7 @@ A small AI that runs on your own laptop or phone with no internet. We start from
 
 Both public sets were written by people. We don't train on answers from ChatGPT, Claude or similar services, because their terms restrict it.
 
-To add your own, put one conversation per line in `MakingGPT/data/team.jsonl`:
+The easiest way to add your own is in the app: press **Good answer** or **Correct it** under a reply, then **Chats → Download them** to get `team.jsonl`, and tick the box in step 2 of the notebook. You can also write them by hand, with one conversation per line in `MakingGPT/data/team.jsonl`:
 
 ```json
 {"messages":[{"role":"user","content":"Your question"},{"role":"assistant","content":"The answer you'd want Rocket to give"}]}

@@ -321,11 +321,75 @@ function finishTurn(article, turn) {
     }
     window.setTimeout(() => { button.textContent = 'Copy'; }, 1600);
   }));
-  if (turn === chat.turns.at(-1)) foot.append(textButton('Try again', () => { if (!run) { chat.turns.pop(); article.remove(); answer(turn.ask, turn.passages, turn.document); } }));
+  if (turn.taught) foot.append('Saved for training');
+  else if (!turn.stopped) foot.append(textButton('Good answer', () => teach(turn, turn.reply, article)));
+  foot.append(textButton('Correct it', () => correct(article, turn)));
+  if (turn === chat.turns.at(-1)) {
+    const retry = textButton('Try again', () => { if (!run) { chat.turns.pop(); article.remove(); answer(turn.ask, turn.passages, turn.document); } });
+    retry.dataset.retry = '';
+    foot.append(retry);
+  }
   if (turn.stopped) foot.append(turn.stopped);
 }
 
+/* ---------- Lessons: answers to train the next Rocket Mini on ---------- */
+
+function lessons() {
+  try {
+    return JSON.parse(localStorage.getItem('rocket-mini-lessons') || '[]');
+  } catch {
+    return [];
+  }
+}
+
+function teach(turn, reply, article) {
+  const at = chat.turns.indexOf(turn);
+  const messages = [...messagesFor(chat.turns.slice(0, at + 1)), { role: 'assistant', content: reply }];
+  const id = `${chat.id}-${at}`;
+  try {
+    localStorage.setItem('rocket-mini-lessons', JSON.stringify([...lessons().filter((lesson) => lesson.id !== id), { id, messages }]));
+  } catch {
+    ui.status.textContent = 'There is no room for more saved answers. Download them from Chats, then delete them.';
+    return;
+  }
+  turn.reply = reply;
+  turn.taught = true;
+  delete turn.stopped;
+  drawReply(article, turn);
+  finishTurn(article, turn);
+  saveChats();
+}
+
+function correct(article, turn) {
+  const reply = article.querySelector('.reply');
+  const box = document.createElement('textarea');
+  box.className = 'correction';
+  box.value = turn.reply;
+  box.setAttribute('aria-label', 'The answer it should have given');
+  reply.replaceChildren(box);
+  article.querySelector('.turn-foot').replaceChildren(
+    textButton('Save the right answer', () => { if (box.value.trim()) teach(turn, box.value.trim(), article); }),
+    textButton('Cancel', () => { drawReply(article, turn); finishTurn(article, turn); })
+  );
+  box.focus();
+}
+
+function drawLessons() {
+  const count = lessons().length;
+  ui.lessonLine.textContent = count ? `${count} answer${count === 1 ? '' : 's'} saved to train the next Rocket Mini.` : 'Mark good answers, or correct bad ones, to train the next Rocket Mini.';
+  ui.getLessons.hidden = ui.clearLessons.hidden = !count;
+}
+
+ui.getLessons.addEventListener('click', () => {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([lessons().map(({ messages }) => `${JSON.stringify({ messages })}\n`).join('')], { type: 'application/x-ndjson' }));
+  link.download = 'team.jsonl';
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+});
+
 function draw() {
+  drawLessons();
   ui.thread.replaceChildren();
   chat.turns.forEach((turn) => finishTurn(drawTurn(turn), turn));
   ui.empty.hidden = chat.turns.length > 0;
@@ -357,7 +421,7 @@ async function answer(ask, passages, from) {
   const turn = { ask, reply: '', ...(passages?.length ? { passages, document: from } : {}) };
   const page = ui.setup.parentElement;
   chat.turns.push(turn);
-  chat.turns.slice(0, -1).at(-1) && ui.thread.lastElementChild?.querySelector('.turn-foot .text-button:nth-child(2)')?.remove();
+  chat.turns.slice(0, -1).at(-1) && ui.thread.lastElementChild?.querySelector('[data-retry]')?.remove();
   const article = drawTurn(turn);
   ui.empty.hidden = true;
   page.scrollTop = page.scrollHeight;
@@ -479,6 +543,7 @@ function confirmPress(button, action) {
   });
 }
 confirmPress(ui.removeModel, removeModel);
+confirmPress(ui.clearLessons, () => { localStorage.removeItem('rocket-mini-lessons'); drawLessons(); });
 confirmPress(ui.clearChats, () => {
   chats = [];
   localStorage.removeItem('rocket-mini-chats');
