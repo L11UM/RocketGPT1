@@ -567,6 +567,12 @@ Use only the document. If it does not contain the answer, say so. When answering
 
   /* ---------- RocketCheck: the model RocketGPT trained ---------- */
 
+  /*
+   * RocketCheck does not judge whole claims. Alone on the 120 claims in evals/ it got 57 right, 14 wrong, and was unsure
+   * on 49. Among the wrong ones were true claims about vaccines. Turn this on only after a version does far better there.
+   */
+  const judgesClaims = false;
+
   const opinionLine = (papers) => {
     const count = (verdict) => papers.filter((paper) => paper === verdict).length;
     const parts = [[count('supports'), 'backs', 'back'], [count('refutes'), 'disputes', 'dispute'], [count('unclear'), 'does not settle', 'do not settle']]
@@ -578,7 +584,7 @@ Use only the document. If it does not contain the answer, say so. When answering
   async function secondOpinion(target, turn, index, button) {
     const content = ui.resultThread.children[index]?.querySelector('.reply');
     if (!content || run) return;
-    const claims = !index && target.claims ? target.claims : [];
+    const claims = judgesClaims && !index && target.claims ? target.claims : [];
     const points = [];
     content.querySelectorAll('p, li').forEach((node) => !node.querySelector('.verdict-not-enough-evidence') && claimsIn(node, target.sources).forEach(({ text, cited }) => {
       points.push({ claim: text.replace(/^(Supported|Mixed|Contradicted)\.?\s*/, '').trim(), papers: cited.filter(Boolean).map((source) => source.abstract) });
@@ -644,7 +650,7 @@ Use only the document. If it does not contain the answer, say so. When answering
             verdict.textContent = verdict.textContent.replace(/\.$/, '');
             verdict.className = `verdict verdict-${verdict.textContent.toLowerCase().replace(/[^a-z]+/g, '-')}`;
           }
-          const papers = turn.second?.claims?.[at];
+          const papers = judgesClaims && turn.second?.claims?.[at];
           if (!papers) return;
           const line = document.createElement('div');
           line.className = 'second-opinion';
@@ -765,7 +771,7 @@ Use only the document. If it does not contain the answer, say so. When answering
         if (!ui.request.value && !fullRequests[ask]) ui.request.value = ask;
         ui.runError.textContent = error.name === 'AbortError' ? 'Stopped. Your request is still in the box.' : error.message;
         ui.runError.hidden = false;
-        if (error.down && target.claims && !target.turns.length && RocketCheck.supported) {
+        if (judgesClaims && error.down && target.claims && !target.turns.length && RocketCheck.supported) {
           ui.runError.append(' ', actionButton('Use RocketCheck, our own model, instead', () => checkWithOwnModel(target)));
         }
       }

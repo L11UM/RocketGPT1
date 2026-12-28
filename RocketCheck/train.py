@@ -2,7 +2,9 @@
 
 RocketCheck 1:    python train.py --base minilm --health healthver/data --general vitaminc --out rocketcheck-1.pt
 RocketCheck 1.1:  python train.py --base minilm --health healthver/data --general vitaminc --trials evidence-inference/annotations \\
-                  --start rocketcheck-1.pt --rounds 2 --rate 4e-5 --general-examples 30000 --out rocketcheck-1.1-trained.pt
+                  --start rocketcheck-1.pt --rounds 2 --rate 4e-5 --general-examples 30000 --out trials.pt
+                  python train.py --base minilm --health healthver/data --general vitaminc --trials evidence-inference/annotations \\
+                  --written 16000 --start blended.pt --rounds 1 --rate 3e-5 --seed 2 --general-examples 24000 --out rocketcheck-1.1.pt
 """
 import argparse, math, random, time
 import numpy as np, torch, torch.nn.functional as F

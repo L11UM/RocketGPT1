@@ -14,6 +14,8 @@
 | B: A, but reviews and much-cited papers first, stricter rules | not run | 30 right, 7 unsure, 3 wrong | not run |
 | C: B with five shortened papers per claim, new rules | not run | 33 right, 5 unsure, 2 wrong | 31 right, 9 unsure, 0 wrong |
 
+`rocketcheck.html` runs RocketCheck alone on the same claims, with three real papers each. RocketCheck 1.1: 57 right, 49 unsure, 14 wrong. It is not used for this on the site.
+
 What we learned:
 
 - B looked better when we read the paper lists by hand, and was not. Much-cited papers pushed out ones that were on the subject. We put A back.

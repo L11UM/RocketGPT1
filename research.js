@@ -5,7 +5,8 @@
   const [form, claim, passage, run, next, status, result, verdict, why, caveat] = ['bench', 'benchClaim', 'benchPassage', 'benchRun', 'benchNext', 'benchStatus', 'benchResult', 'benchVerdict', 'benchWhy', 'benchCaveat'].map(element);
   const examples = [
     [claim.value, passage.value],
-    ['Regular exercise improves sleep.', 'Adults who walked for 30 minutes a day fell asleep faster and slept longer than those who did not exercise. The benefit lasted through the six-month trial.'],
+    ['Regular exercise improves sleep.', 'Adults who walked for 30 minutes a day fell asleep faster and slept longer than those who did not exercise. The benefit lasted through the six-month trial.',
+      'RocketCheck gets this one wrong. Sleeping longer and falling asleep faster support the claim. Everyday comparisons like this confuse it.'],
     ['Listening to music makes people better at math.', 'Forty students listened to classical music for ten minutes each morning. We recorded their mood and how much they enjoyed the sessions.'],
     ["Drinking coffee stunts children's growth.", 'We followed 300 teenagers for five years. Those who drank coffee every day grew just as tall as those who never drank it.',
       'RocketCheck gets this one wrong. The passage found no difference in height, so it disputes the claim. We kept it here because mistakes like this still happen.']

@@ -55,7 +55,7 @@ Rocket 2.0 has one request box with five modes: ask or write, research, check a 
 
 The research tool sends the question to [OpenAlex](https://openalex.org), a free index of published papers, and gives the model up to ten abstracts to answer from. Typed follow-ups search for more papers. When its search by meaning is busy, a keyword search stands in. Each request is kept under 18,000 characters and shrinks if the AI service still says it is too large. Citations to papers that were not provided are removed. The page then compares the numbers and words in each point with the abstracts it cites, and flags points that have no source or do not match. That check cannot judge meaning, and the model reads abstracts, not full papers. "Get a second opinion" runs RocketCheck over the same abstracts.
 
-Check a claim takes a statement or a pasted passage, picks up to four statements a study could test, finds papers for each, and asks for a verdict: supported, mixed, contradicted, or not enough evidence. A verdict that cites no paper is changed to not enough evidence. If the AI service is down, RocketCheck can give the verdicts alone.
+Check a claim takes a statement or a pasted passage, picks up to four statements a study could test, finds papers for each, and asks for a verdict: supported, mixed, contradicted, or not enough evidence. A verdict that cites no paper is changed to not enough evidence.
 
 OpenAlex allows about 100 searches per visitor per day without a key. The provider's rate limit allows about one response per public IP every 45 seconds.
 

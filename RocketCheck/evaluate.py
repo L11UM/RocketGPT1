@@ -10,8 +10,6 @@ from sklearn.metrics import accuracy_score, balanced_accuracy_score, confusion_m
 from data import Encoder, general, health, health_abstracts
 from findings import abstracts, passages
 
-LEAD = 0.2  # How far "disputes" must be ahead of "supports". RocketCheck 1 used 0.
-
 
 def load(path):
     if path.endswith('.pt'):
@@ -31,9 +29,9 @@ def load(path):
     return run
 
 
-def decide(scores, supports, refutes, lead=LEAD):
+def decide(scores, supports, refutes):
     s, r = scores[:, 0].max(), scores[:, 1].max()
-    return 0 if s >= supports and s >= r else 1 if r >= refutes and r - s >= lead else 2
+    return 0 if s >= supports and s >= r else 1 if r >= refutes else 2
 
 
 def report(truth, guess):
