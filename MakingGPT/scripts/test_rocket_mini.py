@@ -1,6 +1,7 @@
 import random
 import re
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -34,15 +35,28 @@ def oasst(count=80):
     return rows
 
 
+def squad(count=120, start=0):
+    return [{
+        "title": f"Town {i % 7}", "question": f"How many windows does mill {i} have?",
+        "context": f"Mill {i} stands beside the canal. " + "Its brick walls were cleaned and repaired by volunteers over several long summers. " * 4 + f"Mill {i} has {i + 200} windows.",
+        "answers": {"text": [] if i % 3 == 0 else [str(i + 200)], "answer_start": []},
+    } for i in range(start, start + count)]
+
+
+def gsm(count=30, start=0):
+    return [{"question": f"Ann has {i} pens and buys 1,000 more. How many now?", "answer": f"She has {i}+1000=<<{i}+1000={i + 1000}>>{i + 1000}.\n#### {i + 1000:,}"} for i in range(start, start + count)]
+
+
 class BuildData(unittest.TestCase):
     def setUp(self):
-        self.train, self.test = mini.build(dolly(), oasst(), [])
+        self.train, self.test = mini.build(dolly(), oasst(), [], squad(), squad(30, 500), gsm(), gsm(5, 500), about=mini.about_us(Path(mini.HERE).parent / "data"))
 
     def test_citation_points_at_the_passage_with_the_answer(self):
         seen = 0
         for row in self.train:
             if row["kind"] != "grounded":
                 continue
+            self.assertNotIn("spans", row)
             prompt, reply = row["messages"][1]["content"], row["messages"][-1]["content"]
             number = int(re.search(r"\[(\d)\]\.$", reply).group(1))
             passage = re.search(rf"\[{number}\] (.*)", prompt).group(1)
@@ -55,8 +69,18 @@ class BuildData(unittest.TestCase):
         self.assertGreater(len(rows), 20)
         for row in rows:
             sources, question = row["messages"][1]["content"].split("\n\nQuestion: ")
+            if "Town" not in question:
+                continue
             self.assertNotIn(re.search(r"Town\w+", question).group(0), sources)
             self.assertEqual(row["messages"][-1]["content"], mini.NO_ANSWER)
+
+    def test_facts_and_math_carry_what_is_needed_to_mark_them(self):
+        facts = [r for r in self.train if r["kind"] == "facts"]
+        sums = [r for r in self.train if r["kind"] == "math"]
+        self.assertTrue(facts and sums)
+        for row in facts + sums:
+            self.assertIsNotNone(mini.proven(row, row["messages"][-1]["content"]), row)
+        self.assertNotIn("<<", sums[0]["messages"][-1]["content"])
 
     def test_only_the_best_ranked_human_replies_are_used(self):
         text = " ".join(m["content"] for r in self.train for m in r["messages"][1:])
@@ -68,6 +92,37 @@ class BuildData(unittest.TestCase):
         ask = lambda row: row["messages"][-2]["content"].split("Question: ")[-1]
         self.assertFalse({ask(r) for r in self.train} & {ask(r) for r in self.test})
         self.assertTrue(self.test)
+
+
+    def test_the_model_learns_what_rocketgpt_says_about_itself(self):
+        trained = [r for r in self.train if r["kind"] == "about"]
+        held = [r for r in self.test if r["kind"] == "about"]
+        self.assertEqual(len(held), 11)
+        self.assertLessEqual({r["messages"][-1]["content"] for r in held}, {r["messages"][-1]["content"] for r in trained})
+        self.assertEqual(mini.grade(held, [r["messages"][-1]["content"] for r in held])[mini.ABOUT], 100.0)
+
+
+class Practice(unittest.TestCase):
+    def test_only_answers_that_prove_right_are_kept(self):
+        fact = {"kind": "facts", "right": 2, "spans": ["1901"], "messages": []}
+        self.assertIsNotNone(mini.proven(fact, "The bridge opened in 1901 [2]."))
+        for wrong in ["The bridge opened in 1901 [1].", "The bridge opened in 1901.", "It opened in 1950 [2].", "It opened in 19012 [2].", "The sources do not say [2]."]:
+            self.assertIsNone(mini.proven(fact, wrong), wrong)
+        missing = {"kind": "unanswerable", "messages": []}
+        self.assertIsNotNone(mini.proven(missing, "The sources do not mention when it opened."))
+        self.assertIsNone(mini.proven(missing, "It opened in 1901 [1]."))
+        problem = {"kind": "math", "number": "1200", "messages": []}
+        self.assertIsNotNone(mini.proven(problem, "3 x 400 = 1200, so the total is $1,200."))
+        self.assertIsNone(mini.proven(problem, "The total is 1,300."))
+
+    def test_lessons_use_proven_answers_and_skip_unproven_math(self):
+        rows = [{"kind": k, "messages": [{"role": "user", "content": k}, {"role": "assistant", "content": "person"}]} for k in ("facts", "math", "math", "chat")]
+        with tempfile.TemporaryDirectory() as folder:
+            mini.write_lines(Path(folder) / "train.jsonl", rows)
+            mini.write_lines(Path(folder) / "practice-0.jsonl", [{"at": 1, "reply": "model"}])
+            chosen, own = mini.lessons(Path(folder))
+        self.assertEqual([(r["kind"], r["messages"][-1]["content"]) for r in chosen], [("facts", "person"), ("math", "model"), ("chat", "person")])
+        self.assertEqual(own, 1)
 
 
 class Grading(unittest.TestCase):
