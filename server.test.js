@@ -244,6 +244,20 @@ test('papers are numbered, and long abstracts are shortened from the middle to f
   assert.ok(research.buildPrompt('Does it last?', papers, 12000).length <= 12000);
 });
 
+test('a review of many studies moves above a small study that matched slightly better', () => {
+  const order = research.byEvidence([
+    { title: 'A small survey', cited_by_count: 3 }, { title: 'A trial', cited_by_count: 40 },
+    { title: 'Magnets for pain: a systematic review and meta-analysis', cited_by_count: 90 }
+  ]).map(({ title }) => title);
+  assert.match(order[0], /meta-analysis/);
+  assert.equal(order.at(-1), 'A small survey');
+});
+
+test('a claim with a dotted abbreviation stays whole', () => {
+  assert.deepEqual(research.pickClaims('The D.A.R.E. program prevents drug use among teenagers. Trees lower air temperature in the U.S. Then more.'),
+    ['The D.A.R.E. program prevents drug use among teenagers.', 'Trees lower air temperature in the U.S.']);
+});
+
 test('tidy strips leftover template brackets, also while a sentence is still arriving', () => {
   assert.equal(research.tidy('<Results are mixed.> [1]\n\n- <One trial found gains> [2]\n- p < 0.05 [3]'), 'Results are mixed. [1]\n\n- One trial found gains [2]\n- p < 0.05 [3]');
   assert.equal(research.tidy('<Results are'), 'Results are');

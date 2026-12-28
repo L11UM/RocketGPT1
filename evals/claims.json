@@ -1,0 +1,162 @@
+[
+ {
+  "text": "Regular aerobic exercise lowers blood pressure in adults with hypertension.",
+  "expect": "Supported"
+ },
+ {
+  "text": "The MMR vaccine causes autism.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Smoking increases the risk of lung cancer.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Vitamin C supplements prevent the common cold in the general population.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Insecticide-treated bed nets reduce malaria deaths in children.",
+  "expect": "Supported"
+ },
+ {
+  "text": "The full moon increases emergency department visits.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Handwashing with soap reduces diarrhea in children.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Matching teaching to students' learning styles improves learning.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Statins lower LDL cholesterol.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Listening to Mozart makes people more intelligent.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Cognitive behavioral therapy reduces symptoms of insomnia.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Antibiotics shorten the common cold.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Practice testing improves long-term retention of learned material.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Beta-carotene supplements prevent lung cancer in smokers.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Caffeine improves endurance exercise performance.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Vitamin E supplements prevent heart attacks.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Seat belts reduce deaths in car crashes.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Stretching before exercise prevents muscle soreness.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Taking folic acid before pregnancy reduces neural tube defects.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Magnetic bracelets relieve arthritis pain.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Bicycle helmets reduce the risk of head injury.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Genetically modified crops reduce crop yields.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Breastfeeding lowers the risk of respiratory infections in infants.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Brain training games improve general intelligence.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Reducing dietary salt lowers blood pressure.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Scared Straight programs reduce juvenile crime.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Sleep deprivation impairs attention.",
+  "expect": "Supported"
+ },
+ {
+  "text": "The D.A.R.E. program prevents drug use among teenagers.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Urban trees lower local air temperature.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Arthroscopic surgery relieves knee osteoarthritis better than placebo surgery.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Cover crops reduce soil erosion.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Ginkgo biloba prevents dementia.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Fluoride toothpaste reduces tooth decay in children.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Omega-3 supplements prevent type 2 diabetes.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Resistance training increases muscle strength in older adults.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Bed rest speeds recovery from low back pain.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Phonics instruction improves early reading skills.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Antioxidant supplements help people live longer.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Using a phone while driving slows reaction time.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Saw palmetto relieves symptoms of an enlarged prostate better than placebo.",
+  "expect": "Contradicted"
+ }
+]

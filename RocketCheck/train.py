@@ -1,11 +1,14 @@
 """Trains RocketCheck. See README.md for where the files come from.
 
-python train.py --base minilm --health healthver/data --general vitaminc --out rocketcheck-1.pt
+RocketCheck 1:    python train.py --base minilm --health healthver/data --general vitaminc --out rocketcheck-1.pt
+RocketCheck 1.1:  python train.py --base minilm --health healthver/data --general vitaminc --trials evidence-inference/annotations \\
+                  --start rocketcheck-1.pt --rounds 2 --rate 4e-5 --general-examples 30000 --out rocketcheck-1.1.pt
 """
 import argparse, math, random, time
 import numpy as np, torch, torch.nn.functional as F
 from sklearn.metrics import f1_score
 from data import Encoder, general, health
+from findings import trials
 from model import Checker, load_base
 
 
@@ -47,6 +50,7 @@ if __name__ == '__main__':
     args.add_argument('--base', required=True); args.add_argument('--health', required=True); args.add_argument('--general', required=True)
     args.add_argument('--out', default='rocketcheck-1.pt'); args.add_argument('--general-examples', type=int, default=90000)
     args.add_argument('--rounds', type=int, default=4); args.add_argument('--rate', type=float, default=7e-5); args.add_argument('--seed', type=int, default=1)
+    args.add_argument('--trials', help='Evidence Inference annotations folder'); args.add_argument('--start', help='a RocketCheck checkpoint to carry on from')
     o = args.parse_args()
     random.seed(o.seed); np.random.seed(o.seed); torch.manual_seed(o.seed)
     encode = Encoder(o.base)
@@ -59,17 +63,27 @@ if __name__ == '__main__':
     held = general(o.general, 'dev'); random.Random(0).shuffle(held)
     check_general = [(*encode(c, e), y) for c, e, y in held[:2500]]
 
-    model = load_base(Checker(), f'{o.base}/model.onnx')
+    tests = {'health': check_health, 'general': check_general}
+    trial_rows = []
+    if o.trials:
+        trial_rows = [(*encode(c, e), y) for c, e, y in trials(o.trials, 'train', o.seed)]; random.shuffle(trial_rows)
+        held = trials(o.trials, 'dev'); random.Random(0).shuffle(held)
+        tests['trials'] = [(*encode(c, e), y) for c, e, y in held[:2500]]
+
+    model = Checker()
+    if o.start: model.load_state_dict(torch.load(o.start))
+    else: load_base(model, f'{o.base}/model.onnx')
     is_head = lambda name: name.startswith('head')
     optimizer = torch.optim.AdamW([
         {'params': [p for n, p in model.named_parameters() if is_head(n)], 'lr': o.rate * 5},
         {'params': [p for n, p in model.named_parameters() if not is_head(n)], 'lr': o.rate}], weight_decay=0.01)
     rates = [group['lr'] for group in optimizer.param_groups]
     unrelated = len(study_rows) // 8
-    total = o.rounds * math.ceil((o.general_examples // o.rounds + len(study_rows) + unrelated * 2) / 32)
+    total = o.rounds * math.ceil(((o.general_examples + len(trial_rows)) // o.rounds + len(study_rows) + unrelated * 2) / 32)
     step = best = 0; began = time.time()
     for turn in range(o.rounds):
         rows = study_rows + [r for pool in pools for r in pool[turn * len(pool) // o.rounds:(turn + 1) * len(pool) // o.rounds]]
+        rows += trial_rows[turn * len(trial_rows) // o.rounds:(turn + 1) * len(trial_rows) // o.rounds]
         # Evidence about something else: the model must learn to call it neutral.
         added = 0
         while added < unrelated:
@@ -83,7 +97,7 @@ if __name__ == '__main__':
             loss = F.cross_entropy(model(ids, mask, types), labels, label_smoothing=0.05)
             optimizer.zero_grad(); loss.backward(); torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0); optimizer.step(); step += 1
             if step % 200 == 0: print(f'{step}/{total} loss {loss.item():.3f} {time.time() - began:.0f}s', flush=True)
-        on_health, on_general = macro_f1(model, check_health), macro_f1(model, check_general)
-        print(f'round {turn + 1}: validation macro F1, health {on_health:.3f}, general {on_general:.3f}', flush=True)
-        if (on_health + on_general) / 2 > best:
-            best = (on_health + on_general) / 2; torch.save(model.state_dict(), o.out)
+        scores = {name: macro_f1(model, rows) for name, rows in tests.items()}
+        print(f'round {turn + 1}: validation macro F1', {name: round(float(score), 3) for name, score in scores.items()}, flush=True)
+        if np.mean(list(scores.values())) > best:
+            best = np.mean(list(scores.values())); torch.save(model.state_dict(), o.out)

@@ -1,0 +1,162 @@
+[
+ {
+  "text": "Regular physical activity lowers the risk of type 2 diabetes.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Homeopathy works better than placebo.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Metformin lowers blood sugar in people with type 2 diabetes.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Childhood vaccines containing thimerosal cause autism.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Low-dose CT screening reduces lung cancer deaths in heavy smokers.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Glucosamine reduces knee osteoarthritis pain better than placebo.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Vaccination against HPV reduces cervical precancer.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Vitamin D supplements prevent fractures in healthy adults.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Oral rehydration therapy reduces deaths from childhood diarrhea.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Echinacea cures the common cold.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Exposure to blue light in the evening suppresses melatonin.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Mobile phone use causes brain tumors.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Chronic noise exposure causes hearing loss.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Hormone replacement therapy prevents heart attacks in older postmenopausal women.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Peer tutoring improves academic achievement.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Copper bracelets relieve rheumatoid arthritis.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Speed cameras reduce road injuries.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Selenium supplements prevent prostate cancer.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Smoke-free laws reduce hospital admissions for heart attacks.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Vertebroplasty relieves pain from spinal fractures better than a sham procedure.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Pulmonary rehabilitation improves exercise capacity in people with COPD.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Ivermectin reduces deaths from COVID-19.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Cash transfers increase school attendance.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Intercessory prayer improves recovery after heart surgery.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Wetlands remove nitrogen from agricultural runoff.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Repeating a grade improves students' long-term achievement.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Mindfulness training reduces symptoms of anxiety.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Boot camps for young offenders reduce reoffending.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Air pollution increases the risk of dying from heart disease.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Violent crime increases during a full moon.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Balance training reduces falls in older adults.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Hydroxychloroquine prevents deaths in patients hospitalized with COVID-19.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Drinking alcohol increases the risk of breast cancer.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Daily low-dose aspirin helps healthy older adults live longer.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Spaced practice improves learning compared with cramming.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Handwriting analysis predicts job performance.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Mosquito larvae control reduces malaria transmission.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Multivitamins prevent heart disease.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Feedback to doctors reduces unnecessary antibiotic prescribing.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Birth order strongly shapes adult personality.",
+  "expect": "Contradicted"
+ }
+]
