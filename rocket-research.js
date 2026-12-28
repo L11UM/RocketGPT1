@@ -102,9 +102,9 @@
 
   // Searching by meaning ignores quality. Reviews of many studies, and papers others rely on, tell a reader more than one small study.
   const pooled = /systematic(?:ally)? review|meta-?analy|umbrella review|scoping review|cochrane/i;
-  const byEvidence = (works) => works.map((work, index) => ({
+  const byEvidence = (works, drop = 0.1) => works.map((work, index) => ({
     work,
-    score: Math.log10((work.cited_by_count || 0) + 1) * 0.5 - index * 0.1
+    score: Math.log10((work.cited_by_count || 0) + 1) * 0.5 - index * drop
       + (pooled.test(`${work.title} ${work.primary_location?.source?.display_name}`) ? 1 : work.type === 'review' ? 0.5 : 0)
   })).sort((a, b) => b.score - a.score).map(({ work }) => work);
 

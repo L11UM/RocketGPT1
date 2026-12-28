@@ -15,8 +15,8 @@
   const wanted = (new URLSearchParams(location.search).get('at') || '').split(',').filter(Boolean).map(Number);
   const line = (list) => list.slice(0, 3).map(({ title, citations }) => `${title.slice(0, 85)} (${citations})`).join(' / ');
   for (const { text } of wanted.length ? wanted.map((at) => claims[at]) : claims) {
-    const works = (await (await fetch(RocketResearch.buildUrls(text)[0])).json()).results || [];
-    results.textContent += `CLAIM ${text}\n BEFORE ${line(RocketResearch.pickSources(works))}\n AFTER ${line(RocketResearch.pickSources(RocketResearch.byEvidence(works)))}\n`;
+    const works = (await (await fetch(RocketResearch.buildUrls(text)[0].replace('per-page=20', 'per-page=50'))).json()).results || [];
+    results.textContent += `CLAIM ${text}\n BEFORE ${line(RocketResearch.pickSources(works))}\n${[0.1, 0.06, 0.04].map((drop) => ` DROP ${drop} ${line(RocketResearch.pickSources(RocketResearch.byEvidence(works, drop)))}\n`).join('')}`;
     await new Promise((done) => { setTimeout(done, 1200); });
   }
   state.textContent = 'FINISHED';
