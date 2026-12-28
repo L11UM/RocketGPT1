@@ -253,6 +253,15 @@ test('a review of many studies moves above a small study that matched slightly b
   assert.equal(order.at(-1), 'A small survey');
 });
 
+test('a claim check keeps the conclusion and the sentence on its subject when an abstract is too long', () => {
+  const abstract = `Whether magnets help is unknown. ${'Adults joined at four clinics in one state. '.repeat(20)}Magnetic bracelets did not relieve arthritis pain. Funding came from a grant. In conclusion, they offer no benefit over placebo.`;
+  const short = research.gist(abstract, 'Magnetic bracelets relieve arthritis pain.', 160);
+  assert.ok(short.length <= 170);
+  assert.match(short, /did not relieve arthritis pain/);
+  assert.match(short, /no benefit over placebo/);
+  assert.equal(research.gist('Short one.', 'Anything', 160), 'Short one.');
+});
+
 test('a claim with a dotted abbreviation stays whole', () => {
   assert.deepEqual(research.pickClaims('The D.A.R.E. program prevents drug use among teenagers. Trees lower air temperature in the U.S. Then more.'),
     ['The D.A.R.E. program prevents drug use among teenagers.', 'Trees lower air temperature in the U.S.']);
