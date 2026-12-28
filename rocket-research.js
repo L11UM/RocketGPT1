@@ -90,10 +90,11 @@
     return sources;
   }
 
+  // Author names are left out on purpose: given names, the model writes those instead of the paper numbers.
   function listPapers(sources, start = 1) {
     return sources.map((source, index) => {
       const text = source.abstract.length > maxAbstract ? `${source.abstract.slice(0, maxAbstract)}…` : source.abstract;
-      return `[${index + start}] ${source.title} (${[source.authors, source.year, source.type].filter(Boolean).join(', ')})\n${text}`;
+      return `[${index + start}] ${source.title} (${[source.year, source.type].filter(Boolean).join(', ')})\n${text}`;
     }).join('\n\n');
   }
 
@@ -109,17 +110,18 @@ Answer this research question using only the paper abstracts above.
 Question: ${question}
 
 Write all three parts, in this order:
-1. A direct answer in two or three sentences, with no heading. Do not repeat the question.
-2. The heading "## What the papers found", then three to five bullets. Group papers that agree into one bullet instead of giving each paper its own.
-3. The heading "## Where the evidence is weak", then one to three bullets on disagreements, gaps or limits stated in the abstracts.
+1. A direct answer in two sentences, with no heading. Do not repeat the question.
+2. The heading "## What the papers found", then three to five bullets. Each bullet is one or two sentences about one finding. If papers agree, put them in one bullet with both numbers.
+3. The heading "## Where the evidence is weak", then one to three bullets of one sentence each, on disagreements, gaps or limits stated in the abstracts.
 
 Rules:
-- End every sentence that makes a claim, including the opening answer, with the bracketed number of the paper it came from. Use only the numbers listed.
-- Put the bracketed number last, just before the full stop. Never start a sentence with it; name the kind of study instead.
-- Do not add facts, examples or numbers that are not in these abstracts.
+- Every sentence ends with the number of its paper in square brackets, in the form [n], or [n][n] for two papers. This includes the direct answer and the last part. A sentence without a number will be marked as unsupported.
+- Say what kind of study it is instead of naming its authors or title.
+- Use only facts and numbers that are in these abstracts, exactly as given.
 - Skip papers that do not bear on the question. If the papers do not answer it, say so plainly in the first sentence.
-- Say what kind of evidence each finding is (trial, review, survey, animal study) when the abstract says so.
-- Use plain language a non-specialist can follow, and explain any technical term you cannot avoid.`;
+- Use plain language a non-specialist can follow, and explain any technical term you cannot avoid.
+
+Before you finish, check that every sentence ends with a paper number.`;
   }
 
   const root = (word) => word.toLowerCase().slice(0, 6);

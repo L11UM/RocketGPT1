@@ -312,7 +312,7 @@ Use only the document. If it does not contain the answer, say so. When answering
     }
   }
 
-  async function requestReply(messages, signal, onText) {
+  async function requestReply(messages, signal, onText, careful) {
     const controller = new AbortController();
     const stop = () => controller.abort();
     signal.addEventListener('abort', stop, { once: true });
@@ -321,7 +321,7 @@ Use only the document. If it does not contain the answer, say so. When answering
       const response = await fetch('https://text.pollinations.ai/openai', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: 'openai-fast', messages, temperature: 0.4, max_tokens: 4096, stream: true }),
+        body: JSON.stringify({ model: 'openai-fast', messages, temperature: careful ? 0.2 : 0.5, max_tokens: 4096, stream: true }),
         signal: controller.signal
       });
       if (!response.ok) {
@@ -352,8 +352,7 @@ Use only the document. If it does not contain the answer, say so. When answering
     }
   }
 
-  async function addReply(target, ask, prompt, signal) {
-    const pending = appendTurn(ask, target.turns.length);
+  async function addReply(target, pending, ask, prompt, signal) {
     for (let attempt = 0; ; attempt += 1) {
       await waitTurn(signal);
       ui.workingText.textContent = target.sources.length ? `Reading ${target.sources.length} papers…` : 'Thinking…';
@@ -364,7 +363,7 @@ Use only the document. If it does not contain the answer, say so. When answering
           if (Date.now() - drawn < 90) return;
           drawn = Date.now();
           keepInView(() => drawReply(pending.content, text, target.sources));
-        });
+        }, target.sources.length > 0);
         startCooldown();
         target.turns.push({ ask, prompt, reply: RocketResearch.trimEcho(reply, ask), cut });
         return;
@@ -552,19 +551,24 @@ Use only the document. If it does not contain the answer, say so. When answering
 
   /* ---------- Running requests ---------- */
 
-  async function perform(action) {
+  async function perform(ask, action) {
     const current = { controller: new AbortController() };
     const target = work;
     run = current;
     ui.runError.hidden = true;
+    ui.request.value = '';
+    grow(ui.request);
+    const pending = appendTurn(ask, target.turns.length);
     refresh();
     showWait();
+    if (target.turns.length) pending.article.scrollIntoView({ behavior: 'smooth', block: 'start' });
     try {
-      await action(current.controller.signal);
+      await action(current.controller.signal, pending);
       if (document.hidden) document.title = 'Your answer is ready';
       if (target.turns.length) saveWork(target);
     } catch (error) {
       if (run === current && work === target) {
+        if (!ui.request.value && !fullRequests[ask]) ui.request.value = ask;
         ui.runError.textContent = error.name === 'AbortError' ? 'Stopped. Your request is still in the box.' : error.message;
         ui.runError.hidden = false;
       }
@@ -594,7 +598,7 @@ Use only the document. If it does not contain the answer, say so. When answering
     ui.fileNote.textContent = '';
     drawWork();
     window.scrollTo(0, 0);
-    perform(async (signal) => {
+    perform(task.label, async (signal, pending) => {
       let { prompt } = task;
       if (target.tool === 'research') {
         ui.workingText.textContent = 'Searching published papers…';
@@ -604,9 +608,7 @@ Use only the document. If it does not contain the answer, say so. When answering
         drawPapers(target.sources);
         prompt = RocketResearch.buildPrompt(task.label, target.sources);
       }
-      await addReply(target, task.label, prompt, signal);
-      ui.request.value = '';
-      grow(ui.request);
+      await addReply(target, pending, task.label, prompt, signal);
     });
   }
 
@@ -627,7 +629,7 @@ Use only the document. If it does not contain the answer, say so. When answering
     if (!ask || run || !work?.turns.length) return;
     const target = work;
     const isIdea = Boolean(fullRequests[ask]);
-    perform(async (signal) => {
+    perform(ask, async (signal, pending) => {
       let prompt = fullRequests[ask] || ask;
       if (target.tool === 'research') {
         const added = isIdea ? [] : await findMorePapers(target, ask, signal);
@@ -636,13 +638,11 @@ Use only the document. If it does not contain the answer, say so. When answering
           target.sources = [...target.sources, ...added];
           drawPapers(target.sources);
         }
-        prompt += '\n\nAnswer this follow-up directly, using only the papers provided so far. End each claim with its paper number in square brackets. If the papers do not cover it, say so.';
+        prompt += '\n\nAnswer this follow-up directly, using only the papers provided so far. End every sentence with the number of its paper in square brackets, in the form [n]. If the papers do not cover it, say so.';
       } else if (!isIdea) {
         prompt += '\n\n(If this asks for a change, return the full updated result. If it is a question, answer it directly.)';
       }
-      await addReply(target, ask, prompt, signal);
-      ui.request.value = '';
-      grow(ui.request);
+      await addReply(target, pending, ask, prompt, signal);
     });
   }
 
@@ -651,9 +651,9 @@ Use only the document. If it does not contain the answer, say so. When answering
     const target = work;
     const last = target.turns.pop();
     ui.resultThread.lastElementChild.remove();
-    perform(async (signal) => {
+    perform(last.ask, async (signal, pending) => {
       try {
-        await addReply(target, last.ask, last.prompt, signal);
+        await addReply(target, pending, last.ask, last.prompt, signal);
       } catch (error) {
         target.turns.push(last);
         throw error;
