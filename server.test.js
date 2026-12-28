@@ -221,3 +221,8 @@ test('trimEcho removes a repeated question and nothing else', () => {
   assert.equal(research.trimEcho('**Does it work?**\n\nMostly [1].', 'Does it work?'), 'Mostly [1].');
   assert.equal(research.trimEcho('Mostly [1].\nMore.', 'Does it work?'), 'Mostly [1].\nMore.');
 });
+
+test('research prompt holds no sample findings that a model could repeat as fact', () => {
+  const prompt = research.buildPrompt('Does it work?', [{ title: 'A paper', authors: 'A. Author', year: 2025, type: 'article', abstract: 'Text.' }]);
+  assert.doesNotMatch(prompt.split('Papers:')[0], /\[\d+\]|trial \[|"/);
+});

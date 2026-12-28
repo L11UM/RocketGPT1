@@ -334,6 +334,7 @@
     const linked = check.points - check.unsupported;
     note.textContent = `Citation check: ${linked} of ${check.points} points link to a paper below.`
       + `${check.unsupported ? ' Treat the rest as unsupported.' : ''}`
+      + ' A link shows where a point is meant to come from, not that the paper was read correctly.'
       + `${check.invalid ? ` ${check.invalid} citation${check.invalid === 1 ? '' : 's'} to a paper that was not provided ${check.invalid === 1 ? 'was' : 'were'} removed.` : ''}`;
     return note;
   }

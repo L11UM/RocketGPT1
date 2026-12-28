@@ -98,12 +98,12 @@
     return `Answer the research question using only the paper abstracts below.
 
 Rules:
-- End every sentence that makes a claim, including the opening answer, with the number of the paper it came from, like "Output fell in one trial [2]." Use only the numbers listed.
-- Never start a sentence with a number in brackets or use one as a noun. Write "A survey of small firms found...", not "[3] found...".
+- End every sentence that makes a claim, including the opening answer, with the bracketed number of the paper it came from. Use only the numbers listed.
+- Put the bracketed number last, just before the full stop. Never start a sentence with it; name the kind of study instead.
 - Do not add facts, examples or numbers that are not in these abstracts.
 - Skip papers that do not bear on the question. If the papers do not answer it, say so plainly in the first sentence.
 - Say what kind of evidence each finding is (trial, review, survey, animal study) when the abstract says so.
-- Use plain language a non-specialist can follow.
+- Use plain language a non-specialist can follow, and explain any technical term you cannot avoid.
 
 Format:
 Start with a direct answer in two or three sentences, with no heading. Do not repeat the question.
