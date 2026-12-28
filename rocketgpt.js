@@ -519,14 +519,21 @@ Use only the document. If it does not contain the answer, say so. When answering
     return button;
   }
 
+  // A link that opens this question, ready to send. Only the question is in it, not the answer.
+  function questionLink(target) {
+    return `${window.location.origin}${window.location.pathname}?${new URLSearchParams({ tool: target.tool, prompt: target.label })}`;
+  }
+
   async function copyText(text, button) {
+    const { textContent: label } = button;
+    if (label === 'Copied') return;
     try {
       await navigator.clipboard.writeText(text);
       button.textContent = 'Copied';
     } catch {
       button.textContent = 'Copy unavailable';
     }
-    window.setTimeout(() => { button.textContent = 'Copy'; }, 1800);
+    window.setTimeout(() => { button.textContent = label; }, 1800);
   }
 
   function drawWork() {
@@ -545,6 +552,9 @@ Use only the document. If it does not contain the answer, say so. When answering
       const actions = document.createElement('div');
       actions.className = 'turn-actions';
       actions.append(actionButton('Copy', (button) => copyText(work.sources.length ? `${turn.reply}\n\nPapers\n${RocketResearch.formatReferences(work.sources)}` : turn.reply, button)));
+      if (!index && work.tool === 'research' && work.label.length <= 1500) {
+        actions.append(actionButton('Copy link to question', (button) => copyText(questionLink(work), button)));
+      }
       if (index === work.turns.length - 1) actions.append(actionButton('Try again', tryAgain));
       article.append(actions);
     });
@@ -682,8 +692,8 @@ Use only the document. If it does not contain the answer, say so. When answering
     ui.workingText.textContent = 'Looking for more papers…';
     try {
       const known = new Set(target.sources.map((source) => source.url));
-      const found = await RocketResearch.findSources(`${ask} (about: ${target.label})`, target.options, signal);
-      return found.filter((source) => !known.has(source.url)).slice(0, 4);
+      const found = await RocketResearch.findSources(`${ask} ${RocketResearch.keywords(target.label).join(' ')}`, target.options, signal);
+      return RocketResearch.rankFor(ask, target.label, found.filter((source) => !known.has(source.url))).slice(0, 4);
     } catch (error) {
       if (error.name === 'AbortError') throw error;
       return []; // The papers already found can still answer the follow-up.

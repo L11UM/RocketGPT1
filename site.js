@@ -22,6 +22,14 @@
   applyTheme();
   prefersDark.addEventListener('change', applyTheme);
 
+  // Fetches a page when someone is about to open it, so moving around the site feels instant.
+  if (HTMLScriptElement.supports?.('speculationrules')) {
+    const rules = document.createElement('script');
+    rules.type = 'speculationrules';
+    rules.textContent = JSON.stringify({ prefetch: [{ where: { href_matches: '/*' }, eagerness: 'moderate' }] });
+    document.head.append(rules);
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     applyTheme();
     document.querySelector('.theme-toggle')?.addEventListener('click', () => {

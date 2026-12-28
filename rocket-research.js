@@ -148,13 +148,25 @@ Fill in this shape, keeping both headings and the line breaks. Replace everythin
 
   function buildFollowUp(request, sources, room = Infinity) {
     return `Papers:
-${listPapers(sources, room - request.length - 400)}
+${listPapers(sources, room - request.length - 750)}
 
 End of papers.
 
 Follow-up: ${request}
 
-Answer this follow-up directly, using only the papers above. End every sentence with the number of its paper in square brackets, in the form [n], and never use more than three numbers together. If the papers do not cover it, say so in the first sentence.`;
+Answer this follow-up directly, using only the papers above. End every sentence with the number of its paper in square brackets, in the form [n], and never use more than three numbers together. 
+
+If no paper above studied exactly what is asked, begin with "None of these papers studied" and name what is missing. Do not claim the answer anyway. Then say what the closest papers did find, and in whom or what.
+Otherwise give the answer first, then the two to four findings that support it.`;
+  }
+
+  /* Orders papers by how many of the new question's own words they contain, so a follow-up finds what is new in it. */
+  function rankFor(ask, topic, papers) {
+    const old = new Set(keywords(topic).map((word) => word.slice(0, 6)));
+    const fresh = keywords(ask).map((word) => word.slice(0, 6)).filter((word) => !old.has(word));
+    const score = ({ title, abstract }) => fresh.filter((word) => ` ${title} ${abstract}`.toLowerCase().includes(` ${word}`)).length;
+    return papers.map((paper, index) => ({ paper, index, score: score(paper) }))
+      .sort((a, b) => b.score - a.score || a.index - b.index).map(({ paper }) => paper);
   }
 
   const root = (word) => word.toLowerCase().slice(0, 6);
@@ -172,6 +184,11 @@ Answer this follow-up directly, using only the papers above. End every sentence 
     if (missing.length) {
       return { status: 'check', reason: `${missing.join(', ')} ${missing.length > 1 ? 'are' : 'is'} not in the linked abstract${cited.length > 1 ? 's' : ''}.` };
     }
+    // A named thing, such as CPR, has to be in the abstract, either written out or as its initials.
+    const initials = (evidence.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []).map((word) => word[0]).join('');
+    const unnamed = [...new Set(text.match(/\b[A-Z]{3,6}\b/g) || [])].filter((name) =>
+      !evidence.toLowerCase().includes(name.toLowerCase()) && !initials.includes(name.toLowerCase()));
+    if (unnamed.length) return { status: 'check', reason: `The linked abstract${cited.length > 1 ? 's do' : ' does'} not mention ${unnamed.join(' or ')}.` };
     const words = [...new Set((text.match(/\p{L}{5,}/gu) || []).filter((word) => !stopwords.has(word.toLowerCase())).map(root))];
     const vocabulary = new Set((evidence.match(/\p{L}{4,}/gu) || []).map(root));
     const shared = words.filter((word) => vocabulary.has(word)).length;
@@ -197,5 +214,5 @@ Answer this follow-up directly, using only the papers above. End every sentence 
     return rest.length && bare(first) === bare(question) ? rest.join('\n').trim() : answer;
   }
 
-  return { tidy, trimEcho, buildPrompt, buildFollowUp, clip, buildUrls, checkPoint, listPapers, findSources, formatReferences, keywords, pickSources, readAbstract };
+  return { tidy, trimEcho, buildPrompt, buildFollowUp, clip, rankFor, buildUrls, checkPoint, listPapers, findSources, formatReferences, keywords, pickSources, readAbstract };
 });

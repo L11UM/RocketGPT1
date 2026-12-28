@@ -168,7 +168,7 @@ def generate_article_pages(posts_path: Path, articles_dir: Path) -> None:
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark light" />
-  <meta name="theme-color" content="#080b12" />
+  <meta name="theme-color" content="#ffffff" />
   <meta name="description" content="{summary}" />
   <link rel="canonical" href="{url}" />
   <link rel="manifest" href="/manifest.json" />
@@ -179,20 +179,21 @@ def generate_article_pages(posts_path: Path, articles_dir: Path) -> None:
   <meta property="og:title" content="{title} | RocketGPT Blog" />
   <meta property="og:description" content="{summary}" />
   <meta property="og:url" content="{url}" />
-  <meta property="og:image" content="{SITE_URL}/rocketgpt-share.png?v=llm-tools-20261107" />
+  <meta property="og:image" content="{SITE_URL}/rocketgpt-share.png?v=20261229" />
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Rocket 2.0 — text and code tools powered by a large language model." />
+  <meta property="og:image:alt" content="RocketGPT. Ask a research question, get an answer linked to real papers." />
   <meta property="article:published_time" content="{published.isoformat()}T00:00:00Z" />
   <meta property="article:section" content="{category}" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="{title} | RocketGPT Blog" />
   <meta name="twitter:description" content="{summary}" />
-  <meta name="twitter:image" content="{SITE_URL}/rocketgpt-share.png?v=llm-tools-20261107" />
-  <script src="/site.js?v=20261228"></script>
-  <link rel="stylesheet" href="/site.css?v=20261228" />
-  <link rel="stylesheet" href="/blog.css?v=20261228" />
+  <meta name="twitter:image" content="{SITE_URL}/rocketgpt-share.png?v=20261229" />
+  <script src="/site.js?v=20261229"></script>
+  <link rel="preload" href="/assets/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/site.css?v=20261229" />
+  <link rel="stylesheet" href="/blog.css?v=20261229" />
   <title>{title} | RocketGPT Blog</title>
 </head>
 <body class="blog-page">

@@ -248,3 +248,14 @@ test('tidy strips leftover template brackets, also while a sentence is still arr
   assert.equal(research.tidy('<Results are mixed.> [1]\n\n- <One trial found gains> [2]\n- p < 0.05 [3]'), 'Results are mixed. [1]\n\n- One trial found gains [2]\n- p < 0.05 [3]');
   assert.equal(research.tidy('<Results are'), 'Results are');
 });
+
+test('a named thing missing from the linked abstract is flagged, and initials of a written-out name are not', () => {
+  const paper = { title: 'Spacing for physicians', year: 2024, abstract: 'Spaced repetition improved long-term retention among physicians in a randomized controlled trial of medical knowledge.' };
+  assert.match(research.checkPoint('Spaced repetition improves long-term retention of skills like CPR.', [paper]).reason, /not mention CPR/);
+  assert.equal(research.checkPoint('An RCT found spaced repetition improved long-term retention among physicians.', [paper]).status, 'ok');
+});
+
+test('follow-up papers about the new part of the question come first', () => {
+  const papers = [{ title: 'Spacing and vocabulary', abstract: 'Memory for words.' }, { title: 'Spaced CPR training', abstract: 'Nurses kept their skills.' }];
+  assert.equal(research.rankFor('Does it work for skills like CPR?', 'Does spaced repetition improve memory?', papers)[0].title, 'Spaced CPR training');
+});
