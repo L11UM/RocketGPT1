@@ -63,7 +63,7 @@
 
   /* Finds short forms, such as CPR, that the papers neither use nor write out in full. */
   function missingNames(text, sources) {
-    const evidence = sources.map((source) => `${source.title} ${source.abstract}`).join('\n').toLowerCase();
+    const evidence = sources.filter(Boolean).map((source) => `${source.title} ${source.abstract}`).join('\n').toLowerCase();
     return [...new Set(text.match(/\b[A-Z]{3,6}\b/g) || [])].filter((name) => {
       const [first, ...rest] = name.toLowerCase();
       const last = rest.pop();
@@ -123,8 +123,8 @@
   // Author names are left out on purpose: given names, the model writes those instead of the paper numbers.
   function listPapers(sources, room = Infinity) {
     let longest = maxAbstract;
-    const write = () => sources.map((source, index) =>
-      `[${index + 1}] ${source.title} (${[source.year, source.type].filter(Boolean).join(', ')})\n${clip(source.abstract, longest)}`).join('\n\n');
+    const write = () => sources.map((source, index) => source
+      && `[${index + 1}] ${source.title} (${[source.year, source.type].filter(Boolean).join(', ')})\n${clip(source.abstract, longest)}`).filter(Boolean).join('\n\n');
     let list = write();
     while (list.length > room && longest > 300) {
       longest -= 50;
@@ -168,18 +168,37 @@ Fill in this shape, keeping both headings and the line breaks. Replace everythin
 - <another limit> [n]${namesNote(question, sources)}`;
   }
 
+  /* In a long conversation, keeps the newest papers and the ones already cited. Gaps hold the numbering in place. */
+  function relevantSources(sources, replies, limit = 15) {
+    if (sources.length <= limit) return sources;
+    const cited = [...replies].reverse().flatMap((reply) => (reply.match(/\[[\d,\s]+\]/g) || []).flatMap((mark) => mark.match(/\d+/g))).map(Number);
+    const newest = sources.map((_, index) => index + 1).reverse();
+    const keep = new Set([...new Set([...newest.slice(0, 5), ...cited, ...newest])].slice(0, limit));
+    return sources.map((source, index) => (keep.has(index + 1) ? source : null));
+  }
+
   function buildFollowUp(request, sources, room = Infinity) {
     return `Papers:
-${listPapers(sources, room - request.length - 1000)}
+${listPapers(sources, room - request.length - 1200)}
 
 End of papers.
 
 Follow-up: ${request}
 
-Answer this follow-up directly, using only the papers above. End every sentence with the number of its paper in square brackets, in the form [n], and never use more than three numbers together. 
+Answer the follow-up using only the abstracts above, and mainly the ones closest to it.
 
-If no paper above studied exactly what is asked, begin with "None of these papers studied" and name what is missing. Do not claim the answer anyway. Then say what the closest papers did find, and in whom or what.
-Otherwise give the answer first, then the two to four findings that support it.${namesNote(request, sources)}`;
+Rules:
+- Every sentence ends with the number of its paper in square brackets. Never use more than three numbers together.
+- Refer to studies by what they are, such as "a trial with nurses", never as "paper 3".
+- Use only facts and numbers that are in these abstracts. Say in whom or what each was found.
+
+Fill in this shape, keeping the line breaks. Replace everything in angle brackets:
+
+<direct answer in one or two sentences> [n]
+
+- <a finding behind that answer> [n]
+- <a different finding> [n]
+- <a gap or limit> [n]${namesNote(request, sources)}`;
   }
 
   const root = (word) => word.toLowerCase().slice(0, 6);
@@ -226,5 +245,5 @@ Otherwise give the answer first, then the two to four findings that support it.$
     return rest.length && bare(first) === bare(question) ? rest.join('\n').trim() : answer;
   }
 
-  return { tidy, trimEcho, buildPrompt, buildFollowUp, clip, followUpQuery, missingNames, buildUrls, checkPoint, listPapers, findSources, formatReferences, keywords, pickSources, readAbstract };
+  return { tidy, trimEcho, buildPrompt, buildFollowUp, clip, followUpQuery, missingNames, relevantSources, buildUrls, checkPoint, listPapers, findSources, formatReferences, keywords, pickSources, readAbstract };
 });

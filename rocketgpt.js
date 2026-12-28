@@ -290,7 +290,7 @@ Use only the document. If it does not contain the answer, say so. When answering
         add('assistant', RocketResearch.clip(turn.reply, 2200));
       });
       const room = requestLimit - size();
-      add('user', turns.length ? RocketResearch.buildFollowUp(prompt, sources, room) : RocketResearch.buildPrompt(ask, sources, room));
+      add('user', turns.length ? RocketResearch.buildFollowUp(prompt, RocketResearch.relevantSources(sources, turns.map((turn) => turn.reply)), room) : RocketResearch.buildPrompt(ask, sources, room));
       return messages;
     }
 
@@ -505,6 +505,7 @@ Use only the document. If it does not contain the answer, say so. When answering
     const note = document.createElement('p');
     note.className = 'review';
     const result = !flagged ? 'Every point matches the words and numbers in the paper it cites.'
+      : points === 1 ? 'This answer needs a closer look.'
       : `${points - flagged} of ${points} points match the paper they cite. ${flagged === 1 ? 'One needs' : `${flagged} need`} a closer look.`;
     note.textContent = `${result} This is an automatic check of the abstracts, so open the papers before relying on this.`;
     return note;

@@ -267,3 +267,13 @@ test('short forms count as mentioned when the paper writes them out', () => {
   assert.match(research.buildFollowUp('Does it help with CPR?', paper('Vocabulary study.')), /none of the papers mention CPR/);
   assert.doesNotMatch(research.buildFollowUp('Does it help with CPR?', paper('CPR training study.')), /none of the papers mention/);
 });
+
+test('long conversations keep the newest and the cited papers, with their numbers unchanged', () => {
+  const papers = Array.from({ length: 24 }, (_, index) => ({ title: `Paper ${index + 1}`, year: 2024, abstract: 'Text.' }));
+  const kept = research.relevantSources(papers, ['Found gains [2]. Also seen elsewhere [3, 4].']);
+  assert.equal(kept.length, 24);
+  assert.equal(kept.filter(Boolean).length, 15);
+  assert.ok(kept[1] && kept[2] && kept[3] && kept[23] && !kept[0]);
+  assert.match(research.buildFollowUp('And now?', kept), /\[24\] Paper 24/);
+  assert.doesNotMatch(research.buildFollowUp('And now?', kept), /\[1\] /);
+});
