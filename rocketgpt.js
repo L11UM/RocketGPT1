@@ -442,11 +442,14 @@ Use only the document. If it does not contain the answer, say so. When answering
   function reviewReply(content, sources) {
     let points = 0;
     let flagged = 0;
-    content.querySelectorAll('p, li').forEach((node) => {
+    const used = [...new Set([...content.querySelectorAll('.cite')].map((mark) => sources[mark.dataset.source - 1]))];
+    content.querySelectorAll('p, li').forEach((node, index) => {
       const reasons = new Set();
+      // An opening summary without its own links is checked against every paper cited below it.
+      const isSummary = !index && node.nodeName === 'P' && content.querySelector('h3') && !node.querySelector('.cite');
       claimsIn(node, sources).forEach(({ text, cited }) => {
         points += 1;
-        const { status, reason } = RocketResearch.checkPoint(text, cited);
+        const { status, reason } = RocketResearch.checkPoint(text, isSummary ? used : cited);
         if (status === 'ok') return;
         flagged += 1;
         reasons.add(reason);
