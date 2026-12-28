@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark light" />
+  <title>Rocket Mini</title>
+  <meta name="description" content="A private AI chat that runs on your own device and works without the internet." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="apple-mobile-web-app-title" content="Rocket Mini" />
+  <link rel="icon" type="image/svg+xml" href="pwa-icon.svg" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="rocket-mini.webmanifest" />
+  <script src="site.js?v=20261229"></script>
+  <link rel="stylesheet" href="site.css?v=20261229" />
+  <link rel="stylesheet" href="rocket-mini.css?v=1" />
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="./" aria-label="RocketGPT home"><img src="rocketgpt-logo.svg" alt="" width="22" height="28" /><span>Rocket Mini</span></a>
+    <div class="bar-actions">
+      <button class="text-button" id="chatsButton" type="button" aria-expanded="false" aria-controls="chats" hidden>Chats</button>
+      <button class="text-button" id="newChat" type="button" hidden>New chat</button>
+      <button class="theme-toggle" type="button" aria-label="Switch theme">
+        <svg class="moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 12.2A7 7 0 0 1 7.8 3.5a7 7 0 1 0 8.7 8.7z" /></svg>
+        <svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.4" /><path d="M10 2.5v1.6M10 15.9v1.6M2.5 10h1.6M15.9 10h1.6M4.7 4.7l1.1 1.1M14.2 14.2l1.1 1.1M15.3 4.7l-1.1 1.1M5.8 14.2l-1.1 1.1" /></svg>
+      </button>
+    </div>
+  </header>
+
+  <section class="panel" id="chats" aria-label="Chats and model" hidden>
+    <ul id="chatList"></ul>
+    <div class="panel-foot">
+      <p id="modelLine"></p>
+      <button class="text-button" id="removeModel" type="button">Remove this model</button>
+      <button class="text-button" id="clearChats" type="button">Delete all chats</button>
+    </div>
+  </section>
+
+  <main>
+    <section class="setup" id="setup" hidden>
+      <h1>An AI that lives on your device.</h1>
+      <p class="lead">Once the model is here, Rocket Mini works with no internet. What you type and the files you add never leave this device.</p>
+      <p class="tip" id="installTip" hidden>On iPhone or iPad, install it first: tap Share, choose Add to Home Screen, then open Rocket Mini from its new icon. A model you get here in Safari won't carry over.</p>
+      <div id="choices">
+        <label class="button file-button">Open a model file<input id="modelFile" type="file" /></label>
+        <p class="hint">Choose the Rocket Mini file you trained, or any chat model ending in .gguf.</p>
+        <h2>No file yet? Start with an open model</h2>
+        <p class="hint">These are the Qwen models Rocket Mini is trained from, downloaded once from Hugging Face. Use Wi-Fi.</p>
+        <div class="starters">
+          <button class="button button-quiet" type="button" data-model="2b">Get Qwen3.5 2B <span>1.3 GB</span></button>
+          <button class="button button-quiet" type="button" data-model="4b">Get Qwen3.5 4B, smarter <span>2.7 GB</span></button>
+        </div>
+      </div>
+      <div class="progress" id="progress" hidden>
+        <p id="progressText" role="status"></p>
+        <progress id="progressBar" max="1" aria-label="Progress"></progress>
+        <button class="text-button" id="cancelGet" type="button">Stop</button>
+      </div>
+      <p class="problem" id="setupProblem" role="alert" hidden></p>
+    </section>
+
+    <section class="talk" id="talk" hidden>
+      <div id="thread" aria-live="polite"></div>
+      <p class="empty" id="empty">Ask anything, or add a document and ask about it. This small model makes mistakes, so check what matters.</p>
+    </section>
+  </main>
+
+  <form class="composer" id="composer" hidden>
+    <p class="document" id="documentLine" hidden><span id="documentName"></span> <button class="text-button" id="removeDocument" type="button">Remove</button></p>
+    <div class="composer-row">
+      <label class="attach" title="Add a PDF or text file"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 9.2l-5.9 5.9a3.7 3.7 0 0 1-5.2-5.2l6.3-6.3a2.4 2.4 0 0 1 3.5 3.5l-6.2 6.2a1.2 1.2 0 0 1-1.7-1.7l5.6-5.6" /></svg><span class="sr-only">Add a PDF or text file</span><input id="documentFile" type="file" /></label>
+      <label class="sr-only" for="ask">Message</label>
+      <textarea id="ask" rows="1" maxlength="8000" placeholder="Message Rocket Mini" enterkeyhint="send"></textarea>
+      <button class="button" id="send" type="submit">Send</button>
+    </div>
+    <p class="status" id="status" role="status"></p>
+  </form>
+
+  <script src="rocket-render.js?v=20261229" defer></script>
+  <script src="rocket-files.js?v=20261229" defer></script>
+  <script src="rocket-mini.js?v=1" type="module"></script>
+</body>
+</html>

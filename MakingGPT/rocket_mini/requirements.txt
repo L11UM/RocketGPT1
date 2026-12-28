@@ -1,0 +1,7 @@
+transformers>=5.27,<6
+peft>=0.22
+datasets>=5
+accelerate
+gguf>=0.19
+sentencepiece
+cmake

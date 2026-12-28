@@ -39,7 +39,8 @@ async function score({ tokenizer, session }, claim, evidence) {
   return [...probabilities.data];
 }
 
-/* points: [{ claim, papers: [abstract, …] }]. Each paper gets its own verdict, and the point gets one from all of them. */
+/* points: [{ claim, papers: [abstract, …] }]. Each paper gets its own verdict and
+   the passage that decided it, and the point gets one verdict from all of them. */
 self.addEventListener('message', async ({ data: { id, points } }) => {
   try {
     ready ||= load();
@@ -47,12 +48,16 @@ self.addEventListener('message', async ({ data: { id, points } }) => {
     const results = [];
     for (const { claim, papers } of points) {
       const perPaper = [];
+      const deciding = [];
       for (const abstract of papers) {
+        const chosen = passages(claim, abstract);
         const scores = [];
-        for (const passage of passages(claim, abstract)) scores.push(await score(model, claim, passage));
+        for (const passage of chosen) scores.push(await score(model, claim, passage));
         perPaper.push(scores);
+        const side = { supports: 0, refutes: 1 }[decide(scores)];
+        deciding.push(side === undefined ? '' : chosen[scores.reduce((best, row, at) => (row[side] > scores[best][side] ? at : best), 0)]);
       }
-      results.push({ verdict: decide(perPaper.flat()), papers: perPaper.map(decide) });
+      results.push({ verdict: decide(perPaper.flat()), papers: perPaper.map(decide), passages: deciding });
       postMessage({ type: 'progress', id, done: results.length, total: points.length });
     }
     postMessage({ type: 'result', id, results });

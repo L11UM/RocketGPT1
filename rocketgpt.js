@@ -400,7 +400,7 @@ Use only the document. If it does not contain the answer, say so. When answering
         const tooLarge = response.status === 413;
         throw Object.assign(new Error(limited ? 'The free AI service is busy. Try again in a minute.'
           : tooLarge ? 'That is too long for the free AI service. Try a shorter piece of text.'
-          : `The AI service is unavailable right now (HTTP ${response.status}). Try again in a few minutes.`), { limited, tooLarge });
+          : `The AI service is unavailable right now (HTTP ${response.status}). Try again in a few minutes.`), { limited, tooLarge, down: response.status >= 500 });
       }
       let result;
       if (response.headers.get('content-type')?.includes('event-stream')) {
@@ -450,8 +450,12 @@ Use only the document. If it does not contain the answer, say so. When answering
           requestLimit = Math.round(requestLimit * 0.7);
           continue;
         }
-        if (!error.limited || retried) throw error;
+        if (!(error.limited || error.down) || retried) throw error;
         retried = true;
+        if (error.down) {
+          ui.workingText.textContent = 'The AI service had a problem. Trying once more…';
+          await new Promise((resolve) => { window.setTimeout(resolve, 5000); });
+        }
       }
     }
   }
@@ -648,7 +652,7 @@ Use only the document. If it does not contain the answer, say so. When answering
           heading.nextElementSibling.after(line);
         });
       }
-      if (work.sources.length) article.append(reviewReply(content, work.sources, turn.second));
+      if (work.sources.length && !turn.own) article.append(reviewReply(content, work.sources, turn.second));
       const noteText = turn.note || (!index && work.note);
       if (noteText) {
         const note = document.createElement('p');
@@ -662,9 +666,9 @@ Use only the document. If it does not contain the answer, say so. When answering
       if (index === work.turns.length - 1 && RocketShare.canShare(work)) {
         actions.append(actionButton('Copy link to answer', (button) => shareAnswer(work, button)));
       }
-      if (work.sources.length && !turn.second && RocketCheck.supported) {
+      if (work.sources.length && !turn.second && !turn.own && RocketCheck.supported) {
         const second = actionButton('Get a second opinion', (button) => secondOpinion(work, turn, index, button));
-        second.title = 'RocketCheck, a small model we trained, reads the papers again on your device. About 23 MB the first time.';
+        second.title = 'RocketCheck, a small model we trained, reads the papers again on your device. About 40 MB the first time.';
         actions.append(second);
       }
       if (index === work.turns.length - 1) actions.append(actionButton('Try again', tryAgain));
@@ -761,6 +765,9 @@ Use only the document. If it does not contain the answer, say so. When answering
         if (!ui.request.value && !fullRequests[ask]) ui.request.value = ask;
         ui.runError.textContent = error.name === 'AbortError' ? 'Stopped. Your request is still in the box.' : error.message;
         ui.runError.hidden = false;
+        if (error.down && target.claims && !target.turns.length && RocketCheck.supported) {
+          ui.runError.append(' ', actionButton('Use RocketCheck, our own model, instead', () => checkWithOwnModel(target)));
+        }
       }
     } finally {
       if (run === current) {
@@ -824,6 +831,30 @@ Use only the document. If it does not contain the answer, say so. When answering
     target.sources = all;
     if (failure) target.note = `${target.note} The paper search failed for part of this, so some claims had less to go on.`.trim();
     drawPapers(all);
+  }
+
+  /* When the AI service is down, the model RocketGPT trained can still judge claims, on the visitor's own device. */
+  function checkWithOwnModel(target) {
+    if (run) return;
+    perform(target.label, async (signal) => {
+      const results = await RocketCheck.check(
+        target.claims.map(({ text, papers }) => ({ claim: text, papers: papers.map((number) => target.sources[number - 1].abstract) })),
+        (progress) => { if (!signal.aborted) ui.workingText.textContent = progress; }
+      );
+      if (signal.aborted) throw stopped();
+      const reply = target.claims.map(({ text, papers }, index) => {
+        const having = (verdict) => papers.filter((_, at) => results[index].papers[at] === verdict);
+        const [backs, disputes] = [having('supports'), having('refutes')];
+        const verdict = backs.length && disputes.length ? 'Mixed' : backs.length ? 'Supported' : disputes.length ? 'Contradicted' : 'Not enough evidence';
+        const parts = [backs.length && `backing this [${backs.join(', ')}]`, disputes.length && `disputing it [${disputes.join(', ')}]`].filter(Boolean);
+        const why = parts.length ? `RocketCheck reads ${backs.length + disputes.length} of ${papers.length} papers as ${parts.join(' and ')}.` : `RocketCheck read ${papers.length} papers, and none settled it.`;
+        return `## ${text}\n\n**${verdict}.** ${why}`;
+      }).join('\n\n');
+      target.turns.push({
+        ask: target.label, prompt: target.label, reply, own: true,
+        note: 'These verdicts come only from RocketCheck, a small model we trained. It makes mistakes, so open the papers before relying on this.'
+      });
+    });
   }
 
   async function findMorePapers(target, ask, signal) {
