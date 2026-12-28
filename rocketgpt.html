@@ -7,7 +7,6 @@
   <meta name="description" content="Research questions with real published papers, write natural-sounding text, work with code, and read your documents with Rocket 2.0." />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="color-scheme" content="light dark" />
-  <meta name="default-theme" content="light" />
   <meta name="theme-color" content="#ffffff" />
   <link rel="canonical" href="https://rocketgpt.net/rocketgpt.html" />
   <link rel="manifest" href="/manifest.json" />
@@ -27,220 +26,146 @@
   <meta name="twitter:title" content="Rocket 2.0 | Research, Text and Code Tools" />
   <meta name="twitter:description" content="Research questions with real published papers, write natural-sounding text, work with code, and read your documents with Rocket 2.0." />
   <meta name="twitter:image" content="https://rocketgpt.net/rocketgpt-share.png?v=llm-tools-20261107" />
-  <script src="site.js"></script>
-  <link rel="stylesheet" href="rocketgpt.css?v=rocket-research-20261227" />
-  <link rel="stylesheet" href="site.css" />
+  <script src="site.js?v=20261228"></script>
+  <link rel="stylesheet" href="site.css?v=20261228" />
+  <link rel="stylesheet" href="rocketgpt.css?v=20261228" />
 </head>
-<body>
-  <div class="tool-app">
-    <header class="tool-topbar">
+<body class="rocket-page">
+  <header class="site-header">
+    <div class="site-header-inner" style="padding-inline: 24px">
       <a class="brand" href="/" aria-label="RocketGPT home">
-        <img class="brand-mark" src="rocketgpt-logo.svg" alt="" />
-        <span class="brand-copy"><strong>RocketGPT</strong><small>AI TOOLS</small></span>
+        <img src="rocketgpt-logo.svg" alt="" width="28" height="36" />
+        <span>RocketGPT</span>
       </a>
-      <nav class="tool-nav" aria-label="Main navigation">
+      <nav class="site-nav" id="siteNav" aria-label="Main navigation">
         <a href="/">Home</a>
         <a href="/rocketgpt.html" aria-current="page">Rocket 2.0</a>
         <a href="/nall-e.html">NALL-E</a>
         <a href="/blog.html">Blog</a>
         <a href="/store.html">Store</a>
       </nav>
-      <div class="tool-actions topbar-actions">
-        <details class="site-directory">
-          <summary aria-label="Open page directory">Pages</summary>
-          <nav class="site-directory-links" aria-label="Page directory">
-            <a href="/">Home</a>
-            <a href="/rocketgpt.html" aria-current="page">Rocket 2.0</a>
-            <a href="/nall-e.html">NALL-E</a>
-            <a href="/blog.html">Blog</a>
-            <a href="/store.html">Store</a>
-          </nav>
-        </details>
-        <button class="tool-share" id="shareApp" type="button">Share Rocket 2.0 ↗</button>
+      <div class="header-actions">
+        <button class="theme-toggle" type="button" aria-label="Switch theme">
+          <svg class="moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 12.2A7 7 0 0 1 7.8 3.5a7 7 0 1 0 8.7 8.7z" /></svg>
+          <svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.4" /><path d="M10 2.5v1.6M10 15.9v1.6M2.5 10h1.6M15.9 10h1.6M4.7 4.7l1.1 1.1M14.2 14.2l1.1 1.1M15.3 4.7l-1.1 1.1M5.8 14.2l-1.1 1.1" /></svg>
+        </button>
+        <button class="menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="siteNav">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" /></svg>
+        </button>
       </div>
-    </header>
+    </div>
+  </header>
+  <main class="rocket">
+    <aside class="history" aria-label="Saved work">
+      <button class="button button-quiet history-new" id="newTask" type="button">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg>
+        New
+      </button>
+      <button class="button button-quiet history-toggle" id="historyToggle" type="button" aria-expanded="false" aria-controls="historyPanel"><span>Saved work (<span id="recentCount">0</span>)</span></button>
+      <div class="history-panel" id="historyPanel">
+        <h2>Saved work</h2>
+        <p class="history-empty" id="recentEmpty">Your results will be saved here, on this device only.</p>
+        <ul id="recentList"></ul>
+        <button class="text-button" id="clearRecent" type="button" hidden>Delete all</button>
+      </div>
+    </aside>
 
-    <main class="tool-main">
-      <section class="tool-intro" aria-labelledby="tool-title">
-        <p class="tool-eyebrow">ROCKETGPT · ROCKET 2.0</p>
-        <h1 id="tool-title">Large language model tools<br /><span>for research, text and code.</span></h1>
-        <p class="tool-lead">Ask a research question and get an answer that links to real papers. Write, work with code, or read a document, then keep refining the result.</p>
-        <p class="tool-disclosure">The model is provided by Pollinations. Generated code is not executed. Avoid entering sensitive information.</p>
+    <div class="desk">
+      <section class="welcome" id="welcome" aria-labelledby="welcomeTitle">
+        <img src="rocketgpt-logo.svg" alt="" width="58" height="74" />
+        <h1 id="welcomeTitle">What are you working on?</h1>
+        <p id="modeHelp"></p>
       </section>
 
-      <section class="tool-card" aria-label="Rocket 2.0 tools">
-        <div class="tool-tabs" role="tablist" aria-label="Choose a Rocket 2.0 tool">
-          <button id="textTab" type="button" role="tab" aria-selected="true" aria-controls="textPanel" data-tool="text">Write text</button>
-          <button id="researchTab" type="button" role="tab" aria-selected="false" aria-controls="researchPanel" data-tool="research" tabindex="-1">Research</button>
-          <button id="codeTab" type="button" role="tab" aria-selected="false" aria-controls="codePanel" data-tool="code" tabindex="-1">Work with code</button>
-          <button id="nlpTab" type="button" role="tab" aria-selected="false" aria-controls="nlpPanel" data-tool="nlp" tabindex="-1">Work with text</button>
+      <section class="conversation" id="conversation" aria-label="Your result" hidden>
+        <div class="conversation-bar">
+          <h1 id="resultTitle">Result</h1>
+          <button class="text-button" id="downloadResult" type="button">Download</button>
         </div>
+        <div id="resultThread"></div>
+        <div class="working" id="working" hidden>
+          <div class="working-line"><span id="workingText" role="status" aria-live="polite"></span><button class="text-button" id="stopRun" type="button">Stop</button></div>
+          <progress id="workingProgress" max="45" value="0" aria-label="Time until the free AI service is ready"></progress>
+        </div>
+        <p class="run-error" id="runError" role="alert" hidden></p>
+        <section class="papers" id="resultSources" aria-labelledby="sourceHeading" hidden>
+          <h2 id="sourceHeading">Papers</h2>
+          <ol id="sourceList"></ol>
+        </section>
+      </section>
 
-        <form id="toolForm">
-          <section id="textPanel" class="tool-panel" role="tabpanel" aria-labelledby="textTab" data-tool-panel="text">
-            <label for="textTask">What should Rocket 2.0 write?</label>
-            <p class="field-help">Describe the content, audience, and format you need.</p>
-            <textarea id="textTask" rows="5" maxlength="8000" placeholder="For example: Write a friendly, concise product description for a reusable water bottle."></textarea>
-            <div class="field-row">
-              <div>
-                <label for="textTone">Tone</label>
-                <select id="textTone">
-                  <option value="">Match my request</option>
-                  <option value="professional and clear">Professional</option>
-                  <option value="warm and friendly">Friendly</option>
-                  <option value="persuasive but honest">Persuasive</option>
-                  <option value="plain and direct">Plain and direct</option>
-                </select>
-              </div>
-              <div>
-                <label for="textLength">Length</label>
-                <select id="textLength">
-                  <option value="">Match my request</option>
-                  <option value="a few sentences">A few sentences</option>
-                  <option value="one or two paragraphs">One or two paragraphs</option>
-                  <option value="about one page">About a page</option>
-                </select>
-              </div>
+      <div class="dock" id="dock">
+        <div class="quick" id="quick" role="group" aria-label="Suggestions"></div>
+        <form class="composer" id="composer">
+          <div class="modes" id="modes" role="group" aria-label="What Rocket 2.0 should do">
+            <button type="button" data-mode="text" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16l.8-3.4L13.5 4a1.6 1.6 0 0 1 2.4 2.4L7.3 15.2 4 16z" /></svg>Ask or write</button>
+            <button type="button" data-mode="research" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5" /><path d="M12.8 12.8L17 17M9 6.8v4.4M6.8 9h4.4" /></svg>Research</button>
+            <button type="button" data-mode="code" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 6l-4 4 4 4M13 6l4 4-4 4" /></svg>Code</button>
+            <button type="button" data-mode="nlp" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h6.5L15 6.5V17H5zM8 10h4.5M8 13h4.5" /></svg>Document</button>
+          </div>
+          <div class="source-field" id="sourceField" hidden>
+            <div class="source-head">
+              <label for="sourceText" id="sourceLabel">Your document</label>
+              <button class="text-button" id="clearSource" type="button" hidden>Remove</button>
             </div>
-          </section>
-
-          <section id="researchPanel" class="tool-panel" role="tabpanel" aria-labelledby="researchTab" data-tool-panel="research" hidden>
-            <label for="researchTask">What do you want to know?</label>
-            <p class="field-help">Rocket 2.0 searches published papers, then answers from their abstracts with a link for each point.</p>
-            <textarea id="researchTask" rows="3" maxlength="600" placeholder="For example: Does remote work make people more productive?"></textarea>
-            <div class="example-row" role="group" aria-label="Example questions">
-              <button type="button" data-research-example>Does spaced repetition improve long-term memory?</button>
-              <button type="button" data-research-example>Why do language models make things up?</button>
-              <button type="button" data-research-example>Does walking after meals lower blood sugar?</button>
+            <textarea id="sourceText" rows="4" spellcheck="false"></textarea>
+          </div>
+          <label class="sr-only" for="request" id="requestLabel">Your request</label>
+          <textarea id="request" rows="2" maxlength="8000"></textarea>
+          <p class="file-note" id="fileNote" role="status" aria-live="polite"></p>
+          <div class="composer-foot">
+            <div class="options">
+              <label class="attach" id="attach"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 12.5V3.8M6.6 7.2L10 3.8l3.4 3.4M4 12.5v3.7h12v-3.7" /></svg><span>Add file</span><input id="file" type="file" accept=".pdf,.txt,.md,.csv,.json,.html,.log,.py,.js,.mjs,.ts,.tsx,.jsx,.css,.sql,.java,.go,.rb,.php,.c,.h,.cpp,.cs,.rs,.sh,.yaml,.yml,text/*,application/pdf" /></label>
+              <label data-option="text"><span class="sr-only">Tone</span><select id="textTone">
+                <option value="">Any tone</option>
+                <option value="professional and clear">Professional</option>
+                <option value="warm and friendly">Friendly</option>
+                <option value="persuasive but honest">Persuasive</option>
+                <option value="plain and direct">Plain and direct</option>
+              </select></label>
+              <label data-option="text"><span class="sr-only">Length</span><select id="textLength">
+                <option value="">Any length</option>
+                <option value="a few sentences">A few sentences</option>
+                <option value="one or two paragraphs">A paragraph or two</option>
+                <option value="about one page">About a page</option>
+              </select></label>
+              <label data-option="research"><span class="sr-only">Published</span><select id="researchSince">
+                <option value="0">Any year</option>
+                <option value="3">Last 3 years</option>
+                <option value="10">Last 10 years</option>
+              </select></label>
+              <label data-option="research"><span class="sr-only">Kind of paper</span><select id="researchKind">
+                <option value="">All papers</option>
+                <option value="reviews">Reviews of studies</option>
+              </select></label>
+              <label data-option="code"><span class="sr-only">Language</span><select id="codeLanguage">
+                <option value="">Any language</option>
+                <option>Python</option>
+                <option>JavaScript</option>
+                <option>TypeScript</option>
+                <option>HTML and CSS</option>
+                <option>SQL</option>
+                <option>Java</option>
+                <option>Go</option>
+              </select></label>
             </div>
-            <div class="field-row">
-              <div>
-                <label for="researchSince">Published</label>
-                <select id="researchSince">
-                  <option value="0">Any year</option>
-                  <option value="3">Last 3 years</option>
-                  <option value="10">Last 10 years</option>
-                </select>
-              </div>
-              <label class="check-field" for="researchReviews"><input id="researchReviews" type="checkbox" /> Only papers that review other studies</label>
-            </div>
-          </section>
-
-          <section id="codePanel" class="tool-panel" role="tabpanel" aria-labelledby="codeTab" data-tool-panel="code" hidden>
-            <div class="field-row">
-              <div>
-                <label for="codeAction">What would you like to do?</label>
-                <select id="codeAction">
-                  <option value="write">Write new code</option>
-                  <option value="fix">Fix a problem</option>
-                  <option value="explain">Explain code</option>
-                  <option value="improve">Improve code</option>
-                </select>
-              </div>
-              <div>
-                <label for="codeLanguage">Programming language</label>
-                <select id="codeLanguage">
-                  <option>Python</option>
-                  <option>JavaScript</option>
-                  <option>TypeScript</option>
-                  <option>HTML and CSS</option>
-                  <option>SQL</option>
-                  <option>Java</option>
-                  <option>Go</option>
-                  <option>Other</option>
-                </select>
-              </div>
-            </div>
-            <div id="codeSourceField" class="stacked-field" hidden>
-              <label for="codeSource">Paste your code</label>
-              <textarea id="codeSource" class="code-input" rows="8" spellcheck="false" placeholder="Paste the code here, or add a file."></textarea>
-              <label class="file-button">Add a file<input id="codeFile" type="file" accept=".py,.js,.mjs,.ts,.tsx,.jsx,.html,.css,.sql,.java,.go,.rb,.php,.c,.h,.cpp,.cs,.rs,.sh,.json,.yaml,.yml,.txt,text/*" /></label>
-              <p id="codeFileNote" class="file-note" role="status" aria-live="polite"></p>
-            </div>
-            <label id="codeTaskLabel" for="codeTask">What should the code do?</label>
-            <p id="codeTaskHelp" class="field-help">Describe the goal, inputs, and any requirements. Rocket 2.0 drafts code but does not run it.</p>
-            <textarea id="codeTask" rows="5" maxlength="8000" placeholder="For example: Read a CSV file and print the five most common values in its category column."></textarea>
-          </section>
-
-          <section id="nlpPanel" class="tool-panel" role="tabpanel" aria-labelledby="nlpTab" data-tool-panel="nlp" hidden>
-            <label for="nlpOperation">What would you like to do?</label>
-            <select id="nlpOperation">
-              <option value="summarize">Summarize in a few sentences</option>
-              <option value="question">Ask a question about it</option>
-              <option value="classify">Find the main topic or tone</option>
-              <option value="translate">Translate into another language</option>
-              <option value="extract">Find key details, names, or dates</option>
-              <option value="rewrite">Make it clearer and easier to read</option>
-            </select>
-            <div id="targetLanguageField" class="stacked-field" hidden>
-              <label for="targetLanguage">Translate into</label>
-              <input id="targetLanguage" type="text" maxlength="80" placeholder="For example: Spanish" />
-            </div>
-            <div id="nlpQuestionField" class="stacked-field" hidden>
-              <label for="nlpQuestion">Your question</label>
-              <input id="nlpQuestion" type="text" maxlength="400" placeholder="For example: What is the cancellation policy?" />
-            </div>
-            <label for="nlpTask">Paste your text or add a file</label>
-            <p class="field-help">Works with PDFs and plain-text files. Use text you have permission to share, and remove private details first.</p>
-            <textarea id="nlpTask" rows="7" placeholder="Paste an email, notes, or other text here."></textarea>
-            <label class="file-button">Add a file<input id="nlpFile" type="file" accept=".pdf,.txt,.md,.csv,.json,.html,.log,text/*,application/pdf" /></label>
-            <p id="nlpFileNote" class="file-note" role="status" aria-live="polite"></p>
-          </section>
-
-          <div class="tool-submit-row">
-            <p id="toolStatus" class="tool-status" role="status" aria-live="polite"></p>
-            <button id="runTool" type="submit">Write it</button>
+            <span class="wait-note" id="waitNote"></span>
+            <button class="button send" id="send" type="submit">Send</button>
           </div>
         </form>
-
-        <section id="fuelStatus" class="fuel-status" aria-label="Free service cooldown" hidden>
-          <span>Free service cooldown</span>
-          <progress id="fuelProgress" max="45" value="0" aria-label="Cooldown progress"></progress>
-          <span id="fuelCountdown">45s</span>
-        </section>
-
-        <section id="toolResult" class="tool-result" aria-labelledby="resultTitle" hidden>
-          <div class="result-heading">
-            <div>
-              <p class="tool-eyebrow">YOUR RESULT</p>
-              <h2 id="resultTitle">Generated result</h2>
-            </div>
-            <div class="result-actions">
-              <button id="copyResult" type="button" disabled>Copy</button>
-              <button id="downloadResult" type="button" disabled>Download .txt</button>
-              <button id="newTask" type="button">New task</button>
-            </div>
-          </div>
-          <div id="resultThread"></div>
-          <p id="resultStatus" class="result-status" role="status" aria-live="polite"></p>
-          <form id="followUp" class="follow-up" hidden>
-            <label for="followUpInput">Refine it or ask a follow-up</label>
-            <div id="followUpIdeas" class="example-row" role="group" aria-label="Follow-up ideas"></div>
-            <div class="follow-up-row">
-              <input id="followUpInput" type="text" maxlength="1000" autocomplete="off" placeholder="For example: Add a line about pricing" />
-              <button id="followUpSend" type="submit">Send</button>
-            </div>
-          </form>
-          <section id="resultSources" class="result-sources" aria-labelledby="sourceHeading" hidden>
-            <h3 id="sourceHeading">Papers used</h3>
-            <ol id="sourceList"></ol>
-          </section>
-        </section>
-      </section>
-
-      <details id="recentWork" class="recent-work" hidden>
-        <summary>Saved on this device (<span id="recentCount">0</span>)</summary>
-        <p class="field-help">Your last 15 results stay in this browser. RocketGPT does not receive them.</p>
-        <ul id="recentList"></ul>
-        <button id="clearRecent" type="button">Delete all</button>
-      </details>
-
-      <p class="tool-footnote">Rocket 2.0 sends your request to Pollinations' free third-party AI service, which allows about one reply every 45 seconds. Research questions also go to OpenAlex, a free index of published papers. Results may be inaccurate, so check papers, text and code before relying on them.</p>
-    </main>
+        <p class="fine-print">Free, with one reply about every 45 seconds. Requests go to Pollinations, a public AI service, and research questions also go to OpenAlex. Leave out private details, and check anything important.</p>
+      </div>
+    </div>
+  </main>
+  <div class="cite-card" id="citeCard" role="dialog" aria-labelledby="citeTitle" hidden>
+    <a id="citeTitle" target="_blank" rel="noopener noreferrer"></a>
+    <p class="paper-meta" id="citeMeta"></p>
+    <p class="cite-abstract" id="citeAbstract"></p>
+    <button class="text-button" id="citeClose" type="button">Close</button>
   </div>
-  <script src="rocket-render.js?v=rocket-research-20261227" defer></script>
-  <script src="rocket-research.js?v=rocket-research-20261227" defer></script>
-  <script src="rocket-files.js?v=rocket-research-20261227" defer></script>
-  <script src="rocketgpt.js?v=rocket-research-20261227" defer></script>
+  <script src="rocket-render.js?v=20261228" defer></script>
+  <script src="rocket-research.js?v=20261228" defer></script>
+  <script src="rocket-files.js?v=20261228" defer></script>
+  <script src="rocketgpt.js?v=20261228" defer></script>
 </body>
 </html>

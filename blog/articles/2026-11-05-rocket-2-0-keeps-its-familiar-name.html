@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark light" />
-  <meta name="default-theme" content="light" />
   <meta name="theme-color" content="#080b12" />
   <meta name="description" content="We are returning the public AI tool to its Rocket 2.0 name for now. Its features and third-party AI service remain unchanged." />
   <link rel="canonical" href="https://rocketgpt.net/blog/articles/2026-11-05-rocket-2-0-keeps-its-familiar-name.html" />
@@ -27,29 +26,41 @@
   <meta name="twitter:title" content="Rocket 2.0 keeps its familiar name | RocketGPT Blog" />
   <meta name="twitter:description" content="We are returning the public AI tool to its Rocket 2.0 name for now. Its features and third-party AI service remain unchanged." />
   <meta name="twitter:image" content="https://rocketgpt.net/rocketgpt-share.png?v=llm-tools-20261107" />
-  <link rel="stylesheet" href="/site.css" />
-  <link rel="stylesheet" href="/blog.css?v=3-editorial" />
+  <script src="/site.js?v=20261228"></script>
+  <link rel="stylesheet" href="/site.css?v=20261228" />
+  <link rel="stylesheet" href="/blog.css?v=20261228" />
   <title>Rocket 2.0 keeps its familiar name | RocketGPT Blog</title>
 </head>
 <body class="blog-page">
   <header class="site-header">
-    <a class="brand" href="/" aria-label="RocketGPT home">
-      <img src="/rocketgpt-logo.svg" alt="" />
-      <span>RocketGPT</span>
-    </a>
-    <nav class="site-nav" aria-label="Main navigation">
-      <a href="/">Home</a>
-      <a href="/rocketgpt.html">Rocket 2.0</a>
-      <a href="/nall-e.html">NALL-E</a>
-      <a href="/blog.html" aria-current="page">Blog</a>
-      <a href="/store.html">Store</a>
-    </nav>
-    <a class="header-cta" href="/rocketgpt.html">Try Rocket 2.0 <span aria-hidden="true">→</span></a>
+    <div class="site-header-inner wrap">
+      <a class="brand" href="/" aria-label="RocketGPT home">
+        <img src="/rocketgpt-logo.svg" alt="" width="28" height="36" />
+        <span>RocketGPT</span>
+      </a>
+      <nav class="site-nav" id="siteNav" aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href="/rocketgpt.html">Rocket 2.0</a>
+        <a href="/nall-e.html">NALL-E</a>
+        <a href="/blog.html" aria-current="page">Blog</a>
+        <a href="/store.html">Store</a>
+      </nav>
+      <div class="header-actions">
+        <button class="theme-toggle" type="button" aria-label="Switch theme">
+          <svg class="moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 12.2A7 7 0 0 1 7.8 3.5a7 7 0 1 0 8.7 8.7z" /></svg>
+          <svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.4" /><path d="M10 2.5v1.6M10 15.9v1.6M2.5 10h1.6M15.9 10h1.6M4.7 4.7l1.1 1.1M14.2 14.2l1.1 1.1M15.3 4.7l-1.1 1.1M5.8 14.2l-1.1 1.1" /></svg>
+        </button>
+        <a class="button" href="/rocketgpt.html"><span class="cta-verb">Open&nbsp;</span>Rocket 2.0</a>
+        <button class="menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="siteNav">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" /></svg>
+        </button>
+      </div>
+    </div>
   </header>
-  <main>
+  <main class="wrap">
     <section class="posts-section" aria-label="Blog story">
       <div class="posts is-detail">
-        <a class="back-link" href="/blog.html">← All stories</a>
+        <a class="back-link" href="/blog.html">All stories</a>
         <article class="post post-detail">
           <img class="post-detail-image" src="/blog/images/rocketgpt-update.svg" alt="A small rocket following a green orbital path against a soft background." />
           <div class="post-content">
@@ -61,7 +72,7 @@
           <p>Rocket 2.0 continues to use Pollinations&#x27; third-party large language model, rather than a model trained or hosted by RocketGPT.</p>
             </div>
             <div class="post-share-actions">
-              <button class="share-story" type="button" data-share-url="https://rocketgpt.net/blog/articles/2026-11-05-rocket-2-0-keeps-its-familiar-name.html" data-share-title="Rocket 2.0 keeps its familiar name" data-share-text="We are returning the public AI tool to its Rocket 2.0 name for now. Its features and third-party AI service remain unchanged.">Share this story</button>
+              <button class="button button-quiet share-story" type="button" data-share-url="https://rocketgpt.net/blog/articles/2026-11-05-rocket-2-0-keeps-its-familiar-name.html" data-share-title="Rocket 2.0 keeps its familiar name" data-share-text="We are returning the public AI tool to its Rocket 2.0 name for now. Its features and third-party AI service remain unchanged.">Share this story</button>
               <span class="share-status" role="status" aria-live="polite"></span>
             </div>
           </div>
@@ -70,11 +81,20 @@
     </section>
   </main>
   <footer class="site-footer">
-    <a href="/">RocketGPT</a>
-    <span>Useful AI, built with care.</span>
-    <a href="/rocketgpt.html">Open Rocket 2.0</a>
+    <div class="site-footer-inner wrap">
+      <div>
+        <a class="brand" href="/">RocketGPT</a>
+        <p>Rocket 2.0 and NALL-E run on Pollinations, a public AI service. AI can be wrong, so check anything important.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="/rocketgpt.html">Rocket 2.0</a>
+        <a href="/nall-e.html">NALL-E</a>
+        <a href="/blog.html">Blog</a>
+        <a href="/store.html">Store</a>
+        <a href="/blog/feed.xml">RSS feed</a>
+      </nav>
+    </div>
   </footer>
-  <script src="/site.js"></script>
   <script src="/blog-article.js" defer></script>
 </body>
 </html>

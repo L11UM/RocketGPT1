@@ -22,73 +22,72 @@
   <meta name="twitter:title" content="NALL-E | RocketGPT image generator" />
   <meta name="twitter:description" content="Create images from text prompts with NALL-E, RocketGPT's third-party-powered text-to-image experience." />
   <meta name="twitter:image" content="https://rocketgpt.net/rocketgpt-share.png?v=llm-tools-20261107" />
-  <script src="/site.js"></script>
-  <link rel="stylesheet" href="/nall-e.css" />
-  <link rel="stylesheet" href="/site.css" />
+  <script src="/site.js?v=20261228"></script>
+  <link rel="stylesheet" href="/site.css?v=20261228" />
+  <link rel="stylesheet" href="/nall-e.css?v=20261228" />
 </head>
 <body>
-  <main class="page">
-    <header class="topbar">
+  <header class="site-header">
+    <div class="site-header-inner wrap">
       <a class="brand" href="/" aria-label="RocketGPT home">
-        <span class="brand-mark" aria-hidden="true">✦</span>
-        <span class="brand-copy"><span class="brand-name">NALL-E</span><span class="brand-caption">A ROCKETGPT PRODUCT</span></span>
+        <img src="/rocketgpt-logo.svg" alt="" width="28" height="36" />
+        <span>RocketGPT</span>
       </a>
-      <nav class="site-nav" aria-label="Main navigation">
+      <nav class="site-nav" id="siteNav" aria-label="Main navigation">
         <a href="/">Home</a>
         <a href="/rocketgpt.html">Rocket 2.0</a>
         <a href="/nall-e.html" aria-current="page">NALL-E</a>
         <a href="/blog.html">Blog</a>
         <a href="/store.html">Store</a>
       </nav>
-      <details class="site-directory">
-        <summary aria-label="Open page directory">Pages</summary>
-        <nav class="site-directory-links" aria-label="Page directory">
-          <a href="/">Home</a>
-          <a href="/rocketgpt.html">Rocket 2.0</a>
-          <a href="/nall-e.html" aria-current="page">NALL-E</a>
-          <a href="/blog.html">Blog</a>
-          <a href="/store.html">Store</a>
-        </nav>
-      </details>
-      <a class="nav-cta" href="/rocketgpt.html">Try Rocket 2.0</a>
-    </header>
+      <div class="header-actions">
+        <button class="theme-toggle" type="button" aria-label="Switch theme">
+          <svg class="moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 12.2A7 7 0 0 1 7.8 3.5a7 7 0 1 0 8.7 8.7z" /></svg>
+          <svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.4" /><path d="M10 2.5v1.6M10 15.9v1.6M2.5 10h1.6M15.9 10h1.6M4.7 4.7l1.1 1.1M14.2 14.2l1.1 1.1M15.3 4.7l-1.1 1.1M5.8 14.2l-1.1 1.1" /></svg>
+        </button>
+        <a class="button" href="/rocketgpt.html"><span class="cta-verb">Open&nbsp;</span>Rocket 2.0</a>
+        <button class="menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="siteNav">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" /></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
 
     <section class="intro" aria-labelledby="page-title">
-      <div class="eyebrow">Text-to-image model</div>
-      <h1 id="page-title">Imagine it.<br />Frame it.</h1>
-      <p>Describe a scene, mood, or idea and NALL-E will create an image from your words using Pollinations' public image service.</p>
-      <span class="service-tag">AI image generation · no key required</span>
+      <h1 id="page-title">Imagine it. Frame it.</h1>
+      <p>Describe a scene, mood, or idea, and NALL-E turns your words into an image. It's free, with no account needed.</p>
     </section>
 
     <section class="workspace" aria-label="NALL-E image generator">
       <form class="panel controls" id="promptForm">
         <label class="field-label" for="prompt">Describe the image you imagine</label>
         <textarea class="prompt" id="prompt" maxlength="500" required placeholder="A tiny observatory on a quiet moon, looking toward a blue sunrise..." aria-describedby="promptHelper"></textarea>
-        <p class="helper" id="promptHelper">For best results, describe the subject, setting, lighting, mood, and art style. Your prompt is sent to Pollinations to generate the image—don't include private or sensitive information.</p>
+        <p class="helper" id="promptHelper">Mention the subject, setting, lighting and mood. Leave out private information, because your prompt is sent to Pollinations.</p>
 
-        <label class="ratio-label" for="stylePreset">Style preset</label>
+        <label class="field-label" for="stylePreset">Style</label>
         <select class="style-preset" id="stylePreset">
-          <option value="">No preset</option>
+          <option value="">Any style</option>
           <option value="cinematic illustration">Cinematic illustration</option>
           <option value="watercolor painting">Watercolor</option>
           <option value="photorealistic editorial photography">Photorealistic</option>
           <option value="playful 3D clay render">3D clay render</option>
         </select>
 
-        <span class="ratio-label">Image shape</span>
+        <span class="field-label">Shape</span>
         <div class="ratios" role="group" aria-label="Choose image shape">
           <button class="ratio-button" type="button" data-ratio="square" aria-pressed="true">Square</button>
           <button class="ratio-button" type="button" data-ratio="portrait" aria-pressed="false">Portrait</button>
           <button class="ratio-button" type="button" data-ratio="landscape" aria-pressed="false">Landscape</button>
         </div>
-        <button class="preview-button" id="generateButton" type="submit">Generate image</button>
-        <button class="sample-button" id="samplePrompt" type="button">Try a sample idea</button>
+        <button class="button preview-button" id="generateButton" type="submit">Generate image</button>
+        <button class="text-button" id="samplePrompt" type="button">Try a sample idea</button>
         <p class="generation-status" id="generationStatus" role="status" aria-live="polite"></p>
       </form>
 
       <section class="panel stage-panel" aria-label="Generated image">
         <div class="stage-head">
-          <span class="stage-label" id="stageLabel">Your image will appear here</span>
+          <span class="stage-label" id="stageLabel">Preview</span>
           <span class="stage-ratio" id="stageRatio">1:1</span>
         </div>
         <div class="stage" id="stage" data-ratio="square">
@@ -105,31 +104,41 @@
             <circle cx="155" cy="224" r="2" fill="#F2EBD4" />
           </svg>
           <div class="stage-copy">
-            <strong id="stageTitle">YOUR IDEA, MADE VISIBLE</strong>
-            <p id="promptPreview">Write a prompt and generate your first image.</p>
+            <strong id="stageTitle">Your image will appear here</strong>
+            <p id="promptPreview">Describe something, then press Generate image.</p>
           </div>
         </div>
-        <a class="download-button" id="downloadButton" href="#" download="nall-e-image.jpg" hidden>Download image</a>
-        <p class="stage-note" id="stageNote">Images are generated by Pollinations' public image service. NALL-E is RocketGPT's image-generation experience, not a model trained from scratch.</p>
-        <div class="notice"><strong>No-key public service:</strong> No OpenAI key or Render setup is required. Pollinations controls availability and may rate-limit or reject requests. Prompts are sent to Pollinations; don't include private or sensitive information.</div>
+        <a class="button button-quiet download-button" id="downloadButton" href="#" download="nall-e-image.jpg" hidden>Download image</a>
+        <p class="stage-note" id="stageNote">Images come from Pollinations' public service, which can be busy at times. RocketGPT did not train the image model.</p>
       </section>
     </section>
 
     <section class="gallery-section" aria-labelledby="galleryTitle">
       <div class="gallery-heading">
-        <div><p class="eyebrow">On this device</p><h2 id="galleryTitle">Recent creations</h2></div>
-        <p>Session-only gallery · cleared when you leave this page</p>
+        <h2 id="galleryTitle">Recent images</h2>
+        <p>Your last four images. They clear when you leave this page, so download any you want to keep.</p>
       </div>
       <div class="image-gallery" id="imageGallery" aria-live="polite">
         <p class="gallery-empty" id="galleryEmpty">Your generated images will appear here.</p>
       </div>
     </section>
 
-    <footer>
-      <span>NALL-E is RocketGPT's image-generation experience, using Pollinations' public image service.</span>
-      <a href="/rocketgpt.html">Open Rocket 2.0 text and code tools</a>
-    </footer>
   </main>
-  <script src="/nall-e.js" defer></script>
+  <footer class="site-footer">
+    <div class="site-footer-inner wrap">
+      <div>
+        <a class="brand" href="/">RocketGPT</a>
+        <p>Rocket 2.0 and NALL-E run on Pollinations, a public AI service. AI can be wrong, so check anything important.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="/rocketgpt.html">Rocket 2.0</a>
+        <a href="/nall-e.html">NALL-E</a>
+        <a href="/blog.html">Blog</a>
+        <a href="/store.html">Store</a>
+        <a href="/blog/feed.xml">RSS feed</a>
+      </nav>
+    </div>
+  </footer>
+  <script src="/nall-e.js?v=20261228" defer></script>
 </body>
 </html>

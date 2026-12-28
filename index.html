@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark light" />
-  <title>RocketGPT | AI creative tools</title>
+  <title>RocketGPT | Practical AI tools</title>
   <meta name="description" content="Ask Rocket 2.0 a research question and get an answer linked to real papers. It also writes text, works with code, and reads your documents." />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="theme-color" content="#080b12" />
@@ -14,7 +14,7 @@
   <link rel="manifest" href="/manifest.json" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="RocketGPT" />
-  <meta property="og:title" content="RocketGPT | AI creative tools" />
+  <meta property="og:title" content="RocketGPT | Practical AI tools" />
   <meta property="og:description" content="Ask Rocket 2.0 a research question and get an answer linked to real papers. It also writes text, works with code, and reads your documents." />
   <meta property="og:url" content="https://rocketgpt.net/" />
   <meta property="og:image" content="https://rocketgpt.net/rocketgpt-share.png?v=llm-tools-20261107" />
@@ -23,10 +23,9 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Rocket 2.0 — text and code tools powered by a large language model." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="RocketGPT | AI creative tools" />
+  <meta name="twitter:title" content="RocketGPT | Practical AI tools" />
   <meta name="twitter:description" content="Ask Rocket 2.0 a research question and get an answer linked to real papers. It also writes text, works with code, and reads your documents." />
   <meta name="twitter:image" content="https://rocketgpt.net/rocketgpt-share.png?v=llm-tools-20261107" />
-  <script src="/site.js"></script>
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -53,12 +52,12 @@
               "name": "Is Rocket 2.0 free to use?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Rocket 2.0 uses the provider's anonymous free AI service. It requires no account or API key, but has a shared per-IP rate limit and may occasionally be unavailable."
+                "text": "Rocket 2.0 uses the provider's anonymous free AI service. It requires no account or API key, but allows about one reply per connection every 45 seconds and may sometimes be unavailable."
               }
             },
             {
               "@type": "Question",
-              "name": "Is Rocket 2.0 a large language model?",
+              "name": "What is Rocket 2.0?",
               "acceptedAnswer": {
                 "@type": "Answer",
                 "text": "Rocket 2.0 is powered by a large language model (LLM) provided through Pollinations. RocketGPT does not train or host the model."
@@ -107,179 +106,199 @@
       ]
     }
   </script>
-  <link rel="stylesheet" href="/home.css" />
-  <link rel="stylesheet" href="/site.css" />
+  <script src="/site.js?v=20261228"></script>
+  <link rel="stylesheet" href="/site.css?v=20261228" />
+  <link rel="stylesheet" href="/home.css?v=20261228" />
 </head>
-<body class="home-page">
-  <main>
-    <header>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner wrap">
       <a class="brand" href="/" aria-label="RocketGPT home">
-        <img src="rocketgpt-logo.svg" alt="" />
-        <div class="brand-copy"><strong>RocketGPT</strong><span>AI CREATIVE TOOLS</span></div>
+        <img src="/rocketgpt-logo.svg" alt="" width="28" height="36" />
+        <span>RocketGPT</span>
       </a>
+      <nav class="site-nav" id="siteNav" aria-label="Main navigation">
+        <a href="/" aria-current="page">Home</a>
+        <a href="/rocketgpt.html">Rocket 2.0</a>
+        <a href="/nall-e.html">NALL-E</a>
+        <a href="/blog.html">Blog</a>
+        <a href="/store.html">Store</a>
+      </nav>
       <div class="header-actions">
-        <nav class="site-nav" aria-label="Main navigation">
-          <a href="/" aria-current="page">Home</a>
-          <a href="/rocketgpt.html">Rocket 2.0</a>
-          <a href="/nall-e.html">NALL-E</a>
-          <a href="/blog.html">Blog</a>
-          <a href="/store.html">Store</a>
-        </nav>
-        <details class="site-directory">
-          <summary aria-label="Open page directory">Pages</summary>
-          <nav class="site-directory-links" aria-label="Page directory">
-            <a href="/" aria-current="page">Home</a>
-            <a href="/rocketgpt.html">Rocket 2.0</a>
-            <a href="/nall-e.html">NALL-E</a>
-            <a href="/blog.html">Blog</a>
-            <a href="/store.html">Store</a>
-          </nav>
-        </details>
-        <a class="nav-cta" href="/rocketgpt.html">Try Rocket 2.0</a>
+        <button class="theme-toggle" type="button" aria-label="Switch theme">
+          <svg class="moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 12.2A7 7 0 0 1 7.8 3.5a7 7 0 1 0 8.7 8.7z" /></svg>
+          <svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.4" /><path d="M10 2.5v1.6M10 15.9v1.6M2.5 10h1.6M15.9 10h1.6M4.7 4.7l1.1 1.1M14.2 14.2l1.1 1.1M15.3 4.7l-1.1 1.1M5.8 14.2l-1.1 1.1" /></svg>
+        </button>
+        <a class="button" href="/rocketgpt.html"><span class="cta-verb">Open&nbsp;</span>Rocket 2.0</a>
+        <button class="menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="siteNav">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" /></svg>
+        </button>
       </div>
-    </header>
-
+    </div>
+  </header>
+  <main>
     <section class="hero" aria-labelledby="hero-title">
-      <p class="eyebrow">ROCKETGPT · YOUR IDEAS, CLEARED FOR LAUNCH</p>
-      <h1 id="hero-title">Your next big idea has a launch button.</h1>
-      <p class="lead">Rocket 2.0 researches questions using real published papers, writes text, works with code, and reads your documents. Tell it what you want to make or find out.</p>
-      <form class="hero-composer" action="/rocketgpt.html" method="get">
-        <label class="sr-only" for="heroPrompt">What do you want to make or find out?</label>
-        <input id="heroPrompt" name="prompt" maxlength="4000" required placeholder="What do you want to make or find out?" autocomplete="off" />
-        <input type="hidden" name="launch" value="1" />
-        <button type="submit">Launch Rocket <span aria-hidden="true">↗</span></button>
-        <button class="hero-research" type="submit" name="tool" value="research">Research it</button>
-      </form>
-      <p class="hero-footnote">No account or API key. Don't enter sensitive information.</p>
-      <img class="hero-rocket" src="/rocketgpt-logo.svg" alt="" aria-hidden="true" />
-      <button class="cta share-cta" id="shareRocket" type="button">Share Rocket 2.0 <span aria-hidden="true">↗</span></button>
-      <p class="share-status" id="shareStatus" role="status" aria-live="polite"></p>
+      <svg class="hero-path" viewBox="0 0 1440 620" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" aria-hidden="true"><path d="M-20 590C260 600 620 520 860 380S1240 90 1480 40" stroke-width="2" stroke-dasharray="3 11" stroke-linecap="round" /></svg>
+      <div class="hero-inner wrap">
+        <div>
+          <h1 id="hero-title">Your next big idea has a launch button.</h1>
+          <p class="hero-lead">Rocket 2.0 answers research questions with links to real papers. It also writes, works with code, and reads your documents.</p>
+          <form class="hero-composer" action="/rocketgpt.html" method="get">
+            <label class="sr-only" for="heroPrompt">What do you want to make or find out?</label>
+            <input id="heroPrompt" name="prompt" maxlength="4000" required placeholder="What do you want to make or find out?" autocomplete="off" />
+            <input type="hidden" name="launch" value="1" />
+            <button class="button" type="submit">Ask Rocket</button>
+            <button class="button button-quiet" type="submit" name="tool" value="research">Research it</button>
+          </form>
+          <p class="hero-note">Free, with no account needed. <button class="text-button" id="shareRocket" type="button">Share RocketGPT</button> <span id="shareStatus" role="status" aria-live="polite"></span></p>
+        </div>
+        <img class="hero-rocket" src="/rocketgpt-logo.svg" alt="" />
+      </div>
     </section>
 
-    <section class="research-feature" aria-labelledby="research-title">
+    <section class="band wrap research" aria-labelledby="research-title">
       <div>
-        <p class="eyebrow">New in Rocket 2.0</p>
         <h2 id="research-title">Research answers that show their sources</h2>
-        <p>Ask in plain English. Rocket 2.0 finds published papers, answers from their abstracts, and links each point to the paper it came from. It also tells you how many points have no source.</p>
-        <a class="cta" href="/rocketgpt.html?tool=research">Ask a research question</a>
+        <p class="band-lead">Ask in plain English. Rocket 2.0 finds published papers, answers from their abstracts, and links each point to the paper it came from. Then it checks its own numbers and wording against those abstracts, and flags anything that doesn't match.</p>
+        <a class="button" href="/rocketgpt.html?tool=research">Ask a research question</a>
+        <ul class="research-links">
+          <li><a href="/rocketgpt.html?tool=research&amp;launch=1&amp;prompt=Does+spaced+repetition+improve+long-term+memory%3F">Does spaced repetition improve long-term memory?</a></li>
+          <li><a href="/rocketgpt.html?tool=research&amp;launch=1&amp;prompt=Why+do+language+models+make+things+up%3F">Why do language models make things up?</a></li>
+          <li><a href="/rocketgpt.html?tool=research&amp;launch=1&amp;prompt=Does+remote+work+make+people+more+productive%3F">Does remote work make people more productive?</a></li>
+        </ul>
       </div>
-      <ul>
-        <li><a href="/rocketgpt.html?tool=research&amp;launch=1&amp;prompt=Does+spaced+repetition+improve+long-term+memory%3F">Does spaced repetition improve long-term memory?</a></li>
-        <li><a href="/rocketgpt.html?tool=research&amp;launch=1&amp;prompt=Why+do+language+models+make+things+up%3F">Why do language models make things up?</a></li>
-        <li><a href="/rocketgpt.html?tool=research&amp;launch=1&amp;prompt=Does+remote+work+make+people+more+productive%3F">Does remote work make people more productive?</a></li>
-      </ul>
+      <figure class="sample" style="margin: 0">
+        <p class="sample-question">Does remote work make people more productive?</p>
+        <p>Some report productivity declines or mixed effects, while others find gains under specific conditions.</p>
+        <ul>
+          <li>Personnel and analytics data from over 10,000 IT professionals show that hours worked increased but output declined slightly, resulting in productivity falling 8%–19%. <span class="cite">1</span></li>
+          <li>A report from a large call center in Turkey found that fully remote work increased workforce productivity by 10%, reflecting shorter call durations due to a quieter home environment. <span class="cite">2</span></li>
+        </ul>
+        <ol>
+          <li><a href="https://doi.org/10.1086/721803" rel="noopener">Work from Home and Productivity: Evidence from Personnel and Analytics Data on Information Technology Professionals</a></li>
+          <li><a href="https://doi.org/10.3386/w33851" rel="noopener">Remote Work, Employee Mix, and Performance</a></li>
+        </ol>
+        <p class="sample-note">Part of a real Rocket 2.0 answer from December 27, 2026, with papers renumbered.</p>
+      </figure>
     </section>
 
-    <section class="prompt-feature" aria-labelledby="daily-prompt-title">
-      <div class="prompt-feature-heading">
-        <p class="eyebrow">A small spark for today</p>
-        <h2 id="daily-prompt-title">Prompt of the day</h2>
-        <p id="dailyPrompt" class="daily-prompt-text"></p>
-        <button class="daily-prompt-launch" id="dailyPromptLaunch" type="button" data-prompt-of-day>Try this prompt <span aria-hidden="true">↗</span></button>
+    <section class="band wrap" aria-labelledby="uses-title">
+      <h2 id="uses-title">More you can do with Rocket 2.0</h2>
+      <div class="uses">
+        <article>
+          <h3><a href="/rocketgpt.html">Write and edit</a></h3>
+          <p>Draft something for the tone, audience and format you need, then keep refining it with follow-ups.</p>
+        </article>
+        <article>
+          <h3><a href="/rocketgpt.html?tool=code">Work with code</a></h3>
+          <p>Write new code, or paste yours to fix, explain or improve it. Rocket 2.0 does not run the code.</p>
+        </article>
+        <article>
+          <h3><a href="/rocketgpt.html?tool=nlp">Read documents</a></h3>
+          <p>Add a PDF or paste text, then ask questions, summarize it, translate it, or pull out names and dates.</p>
+        </article>
       </div>
-      <div class="daily-example">
-        <span class="example-label">Illustrative example output · not a live response</span>
-        <p id="dailyOutput"></p>
+    </section>
+
+    <section class="band wrap" aria-labelledby="starters-title">
+      <h2 id="starters-title">Steal a prompt. Make it yours.</h2>
+      <div class="starters">
+        <article>
+          <h3>Make the blank page less blank</h3>
+          <p>Give me three surprising opening lines for a short post about learning a new skill as an adult.</p>
+          <a class="button button-quiet" href="/rocketgpt.html?prompt=Give+me+three+surprising+opening+lines+for+a+short+post+about+learning+a+new+skill+as+an+adult.">Use this prompt</a>
+        </article>
+        <article>
+          <h3>Turn a goal into a plan</h3>
+          <p>Help me plan a low-pressure weekend reset with one useful task, one outdoor break, and real downtime.</p>
+          <a class="button button-quiet" href="/rocketgpt.html?prompt=Help+me+plan+a+low-pressure+weekend+reset+with+one+useful+task%2C+one+outdoor+break%2C+and+real+downtime.">Use this prompt</a>
+        </article>
+        <article>
+          <h3>Find another angle</h3>
+          <p>Brainstorm five small, useful ways a neighborhood bookstore could welcome first-time visitors.</p>
+          <a class="button button-quiet" href="/rocketgpt.html?prompt=Brainstorm+five+small%2C+useful+ways+a+neighborhood+bookstore+could+welcome+first-time+visitors.">Use this prompt</a>
+        </article>
       </div>
-      <div class="prompt-gallery" aria-labelledby="example-prompts-title">
-        <div class="prompt-gallery-heading">
-          <div>
-            <p class="eyebrow">A few starting points</p>
-            <h2 id="example-prompts-title">Steal a prompt. Make it yours.</h2>
-          </div>
-          <span>Examples, not testimonials</span>
+      <div class="daily">
+        <div>
+          <h3>Prompt of the day</h3>
+          <p id="dailyPrompt"></p>
         </div>
-        <div class="prompt-gallery-grid">
-          <article class="prompt-example">
-            <span class="example-label">Example prompt</span>
-            <h3>Make the blank page less blank</h3>
-            <p>Give me three surprising opening lines for a short post about learning a new skill as an adult.</p>
-            <p class="example-output"><strong>Illustrative output:</strong> “I thought learning guitar would make me feel talented. Mostly, it made me appreciate patient neighbors.”</p>
-            <button type="button" data-fill-prompt="Give me three surprising opening lines for a short post about learning a new skill as an adult.">Use this prompt</button>
-          </article>
-          <article class="prompt-example">
-            <span class="example-label">Example prompt</span>
-            <h3>Turn a goal into a plan</h3>
-            <p>Help me plan a low-pressure weekend reset with one useful task, one outdoor break, and real downtime.</p>
-            <p class="example-output"><strong>Illustrative output:</strong> Pick one 30-minute task, take a walk before lunch, then leave the evening unplanned.</p>
-            <button type="button" data-fill-prompt="Help me plan a low-pressure weekend reset with one useful task, one outdoor break, and real downtime.">Use this prompt</button>
-          </article>
-          <article class="prompt-example">
-            <span class="example-label">Example prompt</span>
-            <h3>Find another angle</h3>
-            <p>Brainstorm five small, useful ways a neighborhood bookstore could welcome first-time visitors.</p>
-            <p class="example-output"><strong>Illustrative output:</strong> Try a staff-pick map, a quiet browsing hour, or a handwritten “start here” shelf.</p>
-            <button type="button" data-fill-prompt="Brainstorm five small, useful ways a neighborhood bookstore could welcome first-time visitors.">Use this prompt</button>
-          </article>
-        </div>
+        <a class="button button-quiet" id="dailyPromptLink" href="/rocketgpt.html">Try this prompt</a>
       </div>
     </section>
 
-    <section aria-labelledby="company-title">
-      <h2 id="company-title">About RocketGPT</h2>
-      <p>RocketGPT is an American artificial intelligence research and deployment company focused on building and bringing practical AI products to people. Our projects include Rocket 2.0, an AI workspace for natural-sounding text, code, and text-processing help, and NALL-E, our text-to-image experience. Some products use third-party AI models and services; we identify those providers where they are used.</p>
-    </section>
-
-    <section aria-label="What you can do with Rocket 2.0">
-      <div class="features">
-        <article class="feature">
-          <h2>Work with code</h2>
-          <p>Write new code, or paste yours to fix, explain, or improve it. Rocket 2.0 does not run the code.</p>
-        </article>
-        <article class="feature">
-          <h2>Work with text</h2>
-          <p>Paste text or add a PDF, then ask questions about it, summarize it, translate it, or pull out names and dates.</p>
-        </article>
-        <article class="feature">
-          <h2>Draft natural-sounding text</h2>
-          <p>Create text for the tone, audience, and format you need, then keep refining it with follow-ups.</p>
-        </article>
+    <section class="band wrap" aria-labelledby="more-title">
+      <h2 id="more-title">More from RocketGPT</h2>
+      <div class="more">
+        <a href="/nall-e.html">
+          <span class="more-art"><svg viewBox="40 40 320 233" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true"><circle cx="200" cy="147" r="90" stroke="#8FB073" /><circle cx="200" cy="147" r="67" stroke="#8FB073" stroke-dasharray="3 8" /><circle cx="200" cy="147" r="27" fill="#F0A35E" /><path d="M-40 209C95 166 154 163 200 191C245 218 304 214 460 169V273H-40V199Z" fill="#8FB073" /><path d="M-40 238C103 202 162 202 200 225C245 253 309 242 460 203V273H-40V228Z" fill="#2C5A3B" /></svg></span>
+          <h3>Create images with NALL-E</h3>
+          <p>Describe a scene and get an image to download or share.</p>
+        </a>
+        <a href="/blog.html">
+          <span class="more-art"><img src="/blog/images/rocketgpt-update.svg" alt="" loading="lazy" /></span>
+          <h3>Read the blog</h3>
+          <p>Product updates and daily notes on what we're building.</p>
+        </a>
+        <a href="/store.html">
+          <span class="more-art"><img class="contain" src="/store/images/rocketgpt-hoodie.svg" alt="" loading="lazy" /></span>
+          <h3>See RocketGPT gear</h3>
+          <p>Concept designs for a hat, shirt and hoodie.</p>
+        </a>
       </div>
     </section>
 
-    <section aria-labelledby="nalle-title">
-      <h2 id="nalle-title">Create images with NALL-E</h2>
-      <p>Describe a scene and generate an image with NALL-E, RocketGPT's text-to-image experience. It uses a public image service and does not require an API key.</p>
-      <a href="/nall-e.html">Try the NALL-E image generator</a>
+    <section class="band wrap about">
+      <div>
+        <h2 id="company-title">About RocketGPT</h2>
+        <p>RocketGPT is an American artificial intelligence research and deployment company focused on building practical AI products and bringing them to people.</p>
+        <p>Our projects include Rocket 2.0, an AI workspace for research, writing, code and documents, and NALL-E, our text-to-image experience. Some products use third-party AI models and services, and we name those providers where they are used.</p>
+      </div>
+      <div class="faq">
+        <h2 id="faq-title" class="sr-only">Frequently asked questions</h2>
+        <details>
+          <summary>What is Rocket 2.0?</summary>
+          <p>A browser-based AI tool powered by a large language model (LLM) provided through Pollinations. Use it to research a question with published papers indexed by OpenAlex, write, work with code, or ask about a document. RocketGPT has not trained or hosted the model.</p>
+        </details>
+        <details>
+          <summary>Is Rocket 2.0 free to use?</summary>
+          <p>Yes. It uses the provider's anonymous free AI service, so you need no account or API key. The service allows about one reply per connection every 45 seconds and may sometimes be unavailable.</p>
+        </details>
+        <details>
+          <summary>What happens to what I type?</summary>
+          <p>Your request is sent to Pollinations, and research questions are also sent to OpenAlex. Files stay on your device, but their text is sent with your request. Your saved results stay in your browser. Leave out passwords, payment details and other private information.</p>
+        </details>
+        <details>
+          <summary>Can Rocket 2.0 run code or automate tasks?</summary>
+          <p>No. It writes and reviews code but does not run it, and it does not carry out outside workflows. Review generated code before using it.</p>
+        </details>
+        <details>
+          <summary>Do I need an OpenAI key?</summary>
+          <p>No. Rocket 2.0 uses Pollinations' third-party AI service, not the OpenAI API.</p>
+        </details>
+        <details>
+          <summary>Can Rocket 2.0 browse the web?</summary>
+          <p>No. Research searches an index of published papers, but Rocket 2.0 has no general web search, so it cannot check live news or current webpages.</p>
+        </details>
+      </div>
     </section>
-
-    <section aria-labelledby="blog-title">
-      <h2 id="blog-title">Notes from RocketGPT</h2>
-      <p>Read product updates and daily notes about Rocket 2.0, NALL-E, and what we're building.</p>
-      <a href="/blog.html">Visit the RocketGPT blog</a>
-    </section>
-
-    <section aria-labelledby="store-title">
-      <h2 id="store-title">RocketGPT gear</h2>
-      <p>Take a look at the RocketGPT hat, shirt, and hoodie in our merchandise preview.</p>
-      <a href="/store.html">Explore the RocketGPT store</a>
-    </section>
-
-    <section aria-labelledby="about-title">
-      <h2 id="about-title">What is Rocket 2.0?</h2>
-      <p>Rocket 2.0 is a browser-based AI tool powered by a large language model (LLM) provided through Pollinations. Choose a focused tool to write natural-sounding text, generate computer code, research a question using published papers indexed by OpenAlex, or work with text you provide: ask about it, summarize it, translate it, make it clearer, or pull out key details. RocketGPT has not trained or hosted the model. Suggestions and code may be inaccurate and should be checked before use.</p>
-      <p>Rocket 2.0 processes text submitted through its tools, but it does not execute generated code or independently run external workflows. The anonymous free service is best-effort and rate-limited to one response per public IP address every 45 seconds. Availability and limits are controlled by the provider. Submitted text is sent to that provider, so do not enter passwords, payment information, or other sensitive details.</p>
-    </section>
-
-    <section aria-labelledby="faq-title">
-      <h2 id="faq-title">Frequently asked questions</h2>
-      <h3>Is Rocket 2.0 free to use?</h3>
-      <p>Rocket 2.0 uses the provider's anonymous free AI service. It requires no account or API key, but has a shared per-IP rate limit and may occasionally be unavailable.</p>
-      <h3>Is Rocket 2.0 a large language model?</h3>
-      <p>Rocket 2.0 is powered by a large language model (LLM) provided through Pollinations. RocketGPT does not train or host the model. It can write or improve text, generate code, summarize or translate text, make it clearer, find its main topic, and pull out details such as names or dates.</p>
-      <h3>Can Rocket 2.0 run code or automate tasks?</h3>
-      <p>Rocket 2.0 runs focused text-processing requests, but does not execute generated code or independently run external workflows. Review generated code before using it.</p>
-      <h3>Do I need an OpenAI key?</h3>
-      <p>No. Rocket 2.0 uses Pollinations' third-party AI service, not the OpenAI API.</p>
-      <h3>Can Rocket 2.0 browse the web?</h3>
-      <p>No. Its research tool searches an index of published papers, but Rocket 2.0 does not have general web search, so it cannot verify live news or current webpages.</p>
-    </section>
-
-    <footer>
-      <p>AI-generated text, code, and other suggestions can be wrong. Check important facts and review code before using it. Rocket 2.0 sends prompts to a third-party AI service; RocketGPT has not trained or hosted the model powering this experience.</p>
-      <a href="/rocketgpt.html">Open the Rocket 2.0 workspace</a>
-    </footer>
   </main>
-  <script src="/home.js" defer></script>
+  <footer class="site-footer">
+    <div class="site-footer-inner wrap">
+      <div>
+        <a class="brand" href="/">RocketGPT</a>
+        <p>Rocket 2.0 and NALL-E run on Pollinations, a public AI service. AI can be wrong, so check anything important.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="/rocketgpt.html">Rocket 2.0</a>
+        <a href="/nall-e.html">NALL-E</a>
+        <a href="/blog.html">Blog</a>
+        <a href="/store.html">Store</a>
+        <a href="/blog/feed.xml">RSS feed</a>
+      </nav>
+    </div>
+  </footer>
+  <script src="/home.js?v=20261228" defer></script>
 </body>
 </html>

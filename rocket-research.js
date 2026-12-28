@@ -8,7 +8,7 @@
 
   const endpoint = 'https://api.openalex.org/works';
   const fields = 'id,doi,title,publication_year,authorships,primary_location,open_access,cited_by_count,type,abstract_inverted_index';
-  const maxSources = 8;
+  const maxSources = 10;
   const maxAbstract = 2400;
   const stopwords = new Set(('a an and are as at be been by can could did do does for from get give good had has have help how i if in into is it its make makes many may me might more most much my need of on or our people really should so some tell than that the their them there these they thing things this to use was we were what when where which who why will with would you your best better about affect effect effects').split(' '));
 
@@ -90,11 +90,15 @@
     return sources;
   }
 
-  function buildPrompt(question, sources) {
-    const papers = sources.map((source, index) => {
+  function listPapers(sources, start = 1) {
+    return sources.map((source, index) => {
       const text = source.abstract.length > maxAbstract ? `${source.abstract.slice(0, maxAbstract)}…` : source.abstract;
-      return `[${index + 1}] ${source.title} (${[source.authors, source.year, source.type].filter(Boolean).join(', ')})\n${text}`;
+      return `[${index + start}] ${source.title} (${[source.authors, source.year, source.type].filter(Boolean).join(', ')})\n${text}`;
     }).join('\n\n');
+  }
+
+  function buildPrompt(question, sources) {
+    const papers = listPapers(sources);
     // The papers come first: small models follow instructions best when they are the last thing they read.
     return `Papers:
 ${papers}
@@ -118,28 +122,28 @@ Rules:
 - Use plain language a non-specialist can follow, and explain any technical term you cannot avoid.`;
   }
 
-  /* Counts the points in an answer that link to a listed paper and those that do not. */
-  function checkCitations(answer, total) {
-    const points = answer.split('\n').map((line) => line.trim())
-      .filter((line) => line && !/^#{1,6}\s/.test(line) && !/^\*\*[^*]+\*\*:?$/.test(line));
-    let unsupported = 0;
-    let invalid = 0;
-    const used = new Set();
-    points.forEach((point) => {
-      let supported = false;
-      for (const match of point.matchAll(/[[【](\d+(?:\s*[,–-]\s*\d+)*)[\]】]/g)) {
-        match[1].split(/[,–-]/).map(Number).forEach((number) => {
-          if (number >= 1 && number <= total) {
-            supported = true;
-            used.add(number);
-          } else {
-            invalid += 1;
-          }
-        });
-      }
-      if (!supported) unsupported += 1;
-    });
-    return { points: points.length, unsupported, invalid, used: [...used].sort((a, b) => a - b) };
+  const root = (word) => word.toLowerCase().slice(0, 6);
+  const numbersIn = (text) => (text.replace(/(\d),(?=\d{3})/g, '$1').match(/\d+(?:\.\d+)?/g) || []);
+
+  /*
+   * Compares one sentence with the abstracts it cites. This catches invented figures and unrelated citations by
+   * matching numbers and words. It cannot tell whether the meaning is right.
+   */
+  function checkPoint(text, cited) {
+    if (!cited.length) return { status: 'unsourced', reason: 'No paper is linked to this point.' };
+    const evidence = cited.map((source) => `${source.title} ${source.year || ''} ${source.abstract}`).join(' ');
+    const known = new Set(numbersIn(evidence));
+    const missing = [...new Set(numbersIn(text))].filter((number) => Number(number) > 9 && !known.has(number));
+    if (missing.length) {
+      return { status: 'check', reason: `${missing.join(', ')} ${missing.length > 1 ? 'are' : 'is'} not in the linked abstract${cited.length > 1 ? 's' : ''}.` };
+    }
+    const words = [...new Set((text.match(/\p{L}{5,}/gu) || []).filter((word) => !stopwords.has(word.toLowerCase())).map(root))];
+    const vocabulary = new Set((evidence.match(/\p{L}{4,}/gu) || []).map(root));
+    const shared = words.filter((word) => vocabulary.has(word)).length;
+    if (words.length >= 4 && shared / words.length < 0.3) {
+      return { status: 'check', reason: 'This shares few words with the linked paper.' };
+    }
+    return { status: 'ok', reason: '' };
   }
 
   function formatReferences(sources) {
@@ -155,5 +159,5 @@ Rules:
     return rest.length && bare(first) === bare(question) ? rest.join('\n').trim() : answer;
   }
 
-  return { trimEcho, buildPrompt, buildUrls, checkCitations, findSources, formatReferences, keywords, pickSources, readAbstract };
+  return { trimEcho, buildPrompt, buildUrls, checkPoint, listPapers, findSources, formatReferences, keywords, pickSources, readAbstract };
 });

@@ -212,9 +212,13 @@ test('research sources are rebuilt from the index, deduplicated and limited to s
   assert.equal(sources[0].freeUrl, '');
 });
 
-test('citation check counts unsupported points and citations to papers that were not provided', () => {
-  const check = research.checkCitations('Yes [1][3].\n\n## What the papers found\n- Faster [2, 4]\n- Range [1-2]\n- Made up [99]\n- No source', 8);
-  assert.deepEqual(check, { points: 5, unsupported: 2, invalid: 1, used: [1, 2, 3, 4] });
+test('citation check flags missing sources, invented figures and unrelated papers', () => {
+  const paper = { title: 'Remote work and productivity', year: 2024, abstract: 'In a trial of 1,612 employees, hybrid working had no effect on performance ratings and cut resignations by 33%.' };
+  const status = (text, cited = [paper]) => research.checkPoint(text, cited).status;
+  assert.equal(status('Hybrid working cut resignations by 33% among 1,612 employees, with no effect on performance ratings.'), 'ok');
+  assert.equal(status('Hybrid working cut resignations by 47% in the trial of employees.'), 'check');
+  assert.equal(status('Spaced practice strengthens hippocampal memory consolidation during overnight sleep.'), 'check');
+  assert.equal(status('Hybrid working cut resignations.', []), 'unsourced');
 });
 
 test('trimEcho removes a repeated question and nothing else', () => {
@@ -227,4 +231,9 @@ test('research prompt holds no sample findings that a model could repeat as fact
   const instructions = prompt.split('End of papers.')[1];
   assert.match(instructions, /Question: Does it work\?/);
   assert.doesNotMatch(instructions, /\[\d+\]/);
+});
+
+test('follow-up papers keep counting from the papers already listed', () => {
+  const paper = { title: 'Later paper', authors: 'A. Author', year: 2026, type: 'article', abstract: 'Text.' };
+  assert.match(research.listPapers([paper], 11), /^\[11\] Later paper/);
 });
