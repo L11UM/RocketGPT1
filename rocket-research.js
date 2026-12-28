@@ -91,11 +91,19 @@
     return names ? `\n\nImportant: none of the papers mention ${names}. Your first sentence must be: "None of these papers studied ${names}." Do not say that anything works for ${names}.` : '';
   }
 
+  // Datasets, corrections and trial registrations have abstracts but no findings.
+  const paperTypes = new Set(['', 'article', 'review', 'preprint', 'book', 'book-chapter', 'dissertation', 'report']);
+  const isPaper = ({ type, url, title }) => paperTypes.has(type) && !/\/ct1-nct|figshare|clinicaltrials\.gov/i.test(url) && !/^(data and|replication package|correction|erratum)/i.test(title);
+
+  // Keyword matches say little about quality, so well-cited papers move up without burying a close new match.
+  const byStanding = (works) => works.map((work, index) => ({ work, score: Math.log10((work.cited_by_count || 0) + 1) - index * 0.08 }))
+    .sort((a, b) => b.score - a.score).map(({ work }) => work);
+
   function pickSources(works) {
     const seen = new Set();
     return works.map(toSource).filter((source) => {
       const key = source.title.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
-      if (!key || !source.url || source.abstract.length < 120 || seen.has(key)) return false;
+      if (!key || !source.url || !isPaper(source) || source.abstract.length < 120 || seen.has(key)) return false;
       seen.add(key);
       return true;
     }).slice(0, maxSources);
@@ -113,7 +121,8 @@
             ? 'The paper index has reached its free limit for your connection today. It resets at midnight UTC.'
             : `The paper index is unavailable right now (HTTP ${response.status}).`);
         }
-        const found = pickSources((await response.json()).results || []);
+        const works = (await response.json()).results || [];
+        const found = pickSources(url.includes('search.semantic') ? works : byStanding(works));
         if (found.length > sources.length) sources = found;
         if (sources.length >= 4) return sources;
       } catch (error) {
@@ -249,7 +258,9 @@ Fill in this shape, keeping the line breaks. Replace everything in angle bracket
   }
 
   /* Removes the template's angle brackets when the model leaves them around a sentence. */
-  const tidy = (text) => text.replace(/(^|\n)([-*]\s+)?<(?=[\p{Lu}\d])([^<>\n]*)(?:>|(?=\n|$))/gu, '$1$2$3');
+  /* Also gives each finding its own bullet when several are run together. */
+  const tidy = (text) => text.replace(/(^|\n)([-*]\s+)?<(?=[\p{Lu}\d])([^<>\n]*)(?:>|(?=\n|$))/gu, '$1$2$3')
+    .split('\n').map((line) => (/^[-*]\s/.test(line) ? line.replace(/(\[\d[\d,\s]*\]\.?)\s+(?=\p{Lu})/gu, '$1\n- ') : line)).join('\n');
 
   /* Drops the question when the model repeats it before answering. */
   function trimEcho(answer, question) {

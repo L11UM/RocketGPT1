@@ -283,3 +283,14 @@ test('when meaning search is busy, a follow-up still searches for the new part w
   assert.match(keyword, /title_and_abstract\.search:\(shift OR workers OR emts OR nurses\) AND exercise AND sleep$/);
   assert.deepEqual(research.missingNames('What about EMTs?', [{ title: 'Nurses', abstract: 'Text.' }]), ['EMT']);
 });
+
+test('trial registrations and datasets are not treated as papers', () => {
+  const work = (title, extra) => ({ title, doi: `https://doi.org/10.1/${title.length}`, type: 'article', abstract_inverted_index: { ['word '.repeat(40)]: [0] }, ...extra });
+  const picked = research.pickSources([work('A real trial'), work('Registered only', { doi: 'https://doi.org/10.31525/ct1-nct04105218' }), work('Survey data', { type: 'dataset' })]);
+  assert.deepEqual(picked.map(({ title }) => title), ['A real trial']);
+});
+
+test('findings run together in one bullet are split', () => {
+  assert.equal(research.tidy('- Trial one found gains [1]. A review agreed [2, 3]. Another did not [4].'), '- Trial one found gains [1].\n- A review agreed [2, 3].\n- Another did not [4].');
+  assert.equal(research.tidy('Gains were seen [1]. They lasted [2].'), 'Gains were seen [1]. They lasted [2].');
+});
