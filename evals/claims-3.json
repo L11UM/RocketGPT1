@@ -1,0 +1,162 @@
+[
+ {
+  "text": "Influenza vaccination reduces hospital admissions in older adults.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Vitamin D supplements prevent cancer.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Quitting smoking lowers the risk of heart disease.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Oral antioxidants prevent age-related cataracts.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Cochlear implants improve speech perception in people with severe hearing loss.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Probiotics are an effective treatment for eczema.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Alcohol taxes reduce alcohol consumption.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Reflexology treats medical conditions effectively.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Zinc supplements shorten childhood diarrhea.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Wearing magnetic insoles relieves heel pain.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Early skin-to-skin contact improves breastfeeding rates.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Polygraph tests detect lies with near-perfect accuracy.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Exercise reduces symptoms of depression.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Coffee drinking causes pancreatic cancer.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "High sugar-sweetened drink intake increases the risk of type 2 diabetes.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Facilitated communication lets nonverbal autistic people express their own thoughts.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Motorcycle helmets reduce deaths in crashes.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Therapeutic ultrasound speeds healing of ankle sprains.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Coral bleaching increases as sea temperatures rise.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Laetrile cures cancer.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Formative feedback improves student learning.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Fish oil supplements prevent dementia.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Opioid agonist treatment reduces overdose deaths.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Folic acid supplements prevent heart attacks.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Shift work disrupts sleep.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Niacin added to statins prevents heart attacks.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Adding iodine to salt prevents goiter.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Left-handed people die younger.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Crop rotation increases yields compared with growing one crop continuously.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Debriefing right after trauma prevents post-traumatic stress disorder.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Bright light therapy reduces symptoms of seasonal depression.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Tight blood sugar control saves lives in intensive care patients.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Statins reduce heart attacks.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Routine episiotomy prevents severe tearing in childbirth.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Lead exposure lowers children's IQ.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Astrology predicts personality.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Green spaces are linked to better mental health.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Bed rest prevents preterm birth.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Nicotine replacement therapy helps people quit smoking.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Subliminal self-help tapes improve memory.",
+  "expect": "Contradicted"
+ }
+]
