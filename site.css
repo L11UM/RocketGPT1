@@ -699,8 +699,10 @@ html[data-theme="dark"] .research-feature li a { border-color: var(--space-line)
 html[data-theme="dark"] .research-feature li a::after { color: #ff9a7e; }
 @media (max-width: 760px) { .research-feature { grid-template-columns: 1fr; } }
 .hero-composer button { flex: none; padding: 0 16px; white-space: nowrap; }
-.hero > :not(.hero-rocket) { position: relative; z-index: 1; }
+body.home-page .hero { position: relative; max-width: none; }
+body.home-page .hero > :not(.hero-rocket) { position: relative; z-index: 1; }
+body.home-page .hero-rocket { right: 3%; }
 @media (max-width: 760px) {
   body.home-page { overflow-x: clip; }
-  html[data-theme] .hero-rocket { width: 38%; height: 30%; opacity: .3; }
+  html[data-theme] body.home-page .hero-rocket { top: auto; right: 0; bottom: 2%; width: 34%; height: 24%; animation: none; opacity: .5; }
 }
