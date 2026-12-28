@@ -233,9 +233,15 @@ test('research prompt holds no sample findings that a model could repeat as fact
   assert.doesNotMatch(instructions, /\[\d+\]/);
 });
 
-test('follow-up papers keep counting from the papers already listed', () => {
-  const paper = { title: 'Later paper', authors: 'A. Author', year: 2026, type: 'article', abstract: 'Text.' };
-  assert.match(research.listPapers([paper], 11), /^\[11\] Later paper/);
+test('papers are numbered, and long abstracts are shortened from the middle to fit', () => {
+  const abstract = `START ${'filler words here '.repeat(100)} END`;
+  const papers = Array.from({ length: 14 }, (_, index) => ({ title: `Paper ${index + 1}`, year: 2024, abstract }));
+  const prompt = research.buildFollowUp('Does it last?', papers, 12000);
+  assert.ok(prompt.length <= 12000);
+  assert.match(prompt, /\[14\] Paper 14/);
+  assert.equal(prompt.match(/START/g).length, 14);
+  assert.equal(prompt.match(/ END/g).length, 14);
+  assert.ok(research.buildPrompt('Does it last?', papers, 12000).length <= 12000);
 });
 
 test('tidy strips leftover template brackets, also while a sentence is still arriving', () => {

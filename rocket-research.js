@@ -90,16 +90,29 @@
     return sources;
   }
 
-  // Author names are left out on purpose: given names, the model writes those instead of the paper numbers.
-  function listPapers(sources, start = 1) {
-    return sources.map((source, index) => {
-      const text = source.abstract.length > maxAbstract ? `${source.abstract.slice(0, maxAbstract)}…` : source.abstract;
-      return `[${index + start}] ${source.title} (${[source.year, source.type].filter(Boolean).join(', ')})\n${text}`;
-    }).join('\n\n');
+  // Shortens text from the middle, because the aim is usually at the start and the finding at the end.
+  function clip(text, length) {
+    if (text.length <= length) return text;
+    const head = Math.floor((length - 5) * 0.45);
+    return `${text.slice(0, head).trimEnd()} […] ${text.slice(text.length - (length - 5 - head)).trimStart()}`;
   }
 
-  function buildPrompt(question, sources) {
-    const papers = listPapers(sources);
+  // Lists every paper within `room` characters, shortening only the longest abstracts when they do not all fit.
+  // Author names are left out on purpose: given names, the model writes those instead of the paper numbers.
+  function listPapers(sources, room = Infinity) {
+    let longest = maxAbstract;
+    const write = () => sources.map((source, index) =>
+      `[${index + 1}] ${source.title} (${[source.year, source.type].filter(Boolean).join(', ')})\n${clip(source.abstract, longest)}`).join('\n\n');
+    let list = write();
+    while (list.length > room && longest > 300) {
+      longest -= 50;
+      list = write();
+    }
+    return list;
+  }
+
+  function buildPrompt(question, sources, room = Infinity) {
+    const papers = listPapers(sources, room - 1500);
     // The papers come first: small models follow instructions best when they are the last thing they read.
     return `Papers:
 ${papers}
@@ -131,6 +144,17 @@ Fill in this shape, keeping both headings and the line breaks. Replace everythin
 
 - <a gap, limit or disagreement stated in the abstracts, in one sentence> [n]
 - <another limit> [n]`;
+  }
+
+  function buildFollowUp(request, sources, room = Infinity) {
+    return `Papers:
+${listPapers(sources, room - request.length - 400)}
+
+End of papers.
+
+Follow-up: ${request}
+
+Answer this follow-up directly, using only the papers above. End every sentence with the number of its paper in square brackets, in the form [n], and never use more than three numbers together. If the papers do not cover it, say so in the first sentence.`;
   }
 
   const root = (word) => word.toLowerCase().slice(0, 6);
@@ -173,5 +197,5 @@ Fill in this shape, keeping both headings and the line breaks. Replace everythin
     return rest.length && bare(first) === bare(question) ? rest.join('\n').trim() : answer;
   }
 
-  return { tidy, trimEcho, buildPrompt, buildUrls, checkPoint, listPapers, findSources, formatReferences, keywords, pickSources, readAbstract };
+  return { tidy, trimEcho, buildPrompt, buildFollowUp, clip, buildUrls, checkPoint, listPapers, findSources, formatReferences, keywords, pickSources, readAbstract };
 });

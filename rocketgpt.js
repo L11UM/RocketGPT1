@@ -16,7 +16,8 @@
   const workKey = 'rocket2-recent-work';
   const cooldownSeconds = 45; // The provider allows one free reply per connection every 45 seconds.
   const requestTimeoutMs = 120_000;
-  const documentLimit = 24_000;
+  const documentLimit = 13_000;
+  let requestLimit = 18_000; // Characters per request. Shrinks for the rest of the visit if the provider says a request is too large.
   const maxSavedWork = 20;
   const pageTitle = document.title;
 
@@ -270,14 +271,47 @@ Use only the document. If it does not contain the answer, say so. When answering
 
   /* ---------- Asking the model ---------- */
 
-  function buildMessages(turns, prompt, research) {
-    // The first turn holds the source material, so it is always kept; only recent follow-ups go with it.
-    const earlier = turns.length > 3 ? [turns[0], ...turns.slice(-2)] : turns;
-    return [
-      { role: 'system', content: `${research ? researchPrompt : systemPrompt}\nToday's date is ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}.` },
-      ...earlier.flatMap((turn) => [{ role: 'user', content: turn.prompt }, { role: 'assistant', content: turn.reply }]),
-      { role: 'user', content: prompt }
-    ];
+  /*
+   * Puts the conversation into one request that stays inside `requestLimit`.
+   * Research sends each paper once, next to the newest question. Other work keeps the first turn, which holds the
+   * document or code, and the latest two.
+   */
+  function buildMessages(target, ask, prompt) {
+    const { turns, sources } = target;
+    const research = target.tool === 'research';
+    const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    const messages = [{ role: 'system', content: `${research ? researchPrompt : systemPrompt}\nToday's date is ${today}.` }];
+    const add = (role, content) => messages.push({ role, content });
+    const size = () => messages.reduce((sum, { content }) => sum + content.length, 0);
+
+    if (research) {
+      turns.slice(-2).forEach((turn) => {
+        add('user', turn.ask);
+        add('assistant', RocketResearch.clip(turn.reply, 2200));
+      });
+      const room = requestLimit - size();
+      add('user', turns.length ? RocketResearch.buildFollowUp(prompt, sources, room) : RocketResearch.buildPrompt(ask, sources, room));
+      return messages;
+    }
+
+    (turns.length > 3 ? [turns[0], ...turns.slice(-2)] : turns).forEach((turn) => {
+      add('user', turn.prompt);
+      add('assistant', turn.reply);
+    });
+    add('user', prompt);
+    // Older replies give way first, then whatever is longest.
+    messages.slice(1, -2).filter(({ role }) => role === 'assistant').forEach((message) => {
+      if (size() > requestLimit) message.content = RocketResearch.clip(message.content, 1500);
+    });
+    while (size() > requestLimit) {
+      const longest = messages.slice(1).reduce((most, message) => (message.content.length > most.content.length ? message : most));
+      if (longest.content.length <= 1500) break;
+      if (longest === messages[1] && (target.tool === 'nlp' || target.tool === 'code')) {
+        target.note = `This ${target.tool === 'code' ? 'code' : 'document'} is long, so parts of it were left out.`;
+      }
+      longest.content = RocketResearch.clip(longest.content, Math.max(1500, longest.content.length - (size() - requestLimit)));
+    }
+    return messages;
   }
 
   async function readStream(response, onText) {
@@ -328,9 +362,10 @@ Use only the document. If it does not contain the answer, say so. When answering
       });
       if (!response.ok) {
         const limited = response.status === 402 || response.status === 429;
-        throw Object.assign(new Error(limited
-          ? 'The free AI service is busy. Try again in a minute.'
-          : `The AI service is unavailable right now (HTTP ${response.status}). Try again in a few minutes.`), { limited });
+        const tooLarge = response.status === 413;
+        throw Object.assign(new Error(limited ? 'The free AI service is busy. Try again in a minute.'
+          : tooLarge ? 'That is too long for the free AI service. Try a shorter piece of text.'
+          : `The AI service is unavailable right now (HTTP ${response.status}). Try again in a few minutes.`), { limited, tooLarge });
       }
       let result;
       if (response.headers.get('content-type')?.includes('event-stream')) {
@@ -355,12 +390,13 @@ Use only the document. If it does not contain the answer, say so. When answering
   }
 
   async function addReply(target, pending, ask, prompt, signal) {
-    for (let attempt = 0; ; attempt += 1) {
+    let retried = false;
+    for (;;) {
       await waitTurn(signal);
       ui.workingText.textContent = target.sources.length ? `Reading ${target.sources.length} papers…` : 'Thinking…';
       let drawn = 0;
       try {
-        const { reply, cut } = await requestReply(buildMessages(target.turns, prompt, target.tool === 'research'), signal, (text) => {
+        const { reply, cut } = await requestReply(buildMessages(target, ask, prompt), signal, (text) => {
           ui.workingText.textContent = 'Writing…';
           if (Date.now() - drawn < 90) return;
           drawn = Date.now();
@@ -372,7 +408,12 @@ Use only the document. If it does not contain the answer, say so. When answering
         return;
       } catch (error) {
         if (error.limited) startCooldown();
-        if (!error.limited || attempt) throw error;
+        if (error.tooLarge && requestLimit > 6000) {
+          requestLimit = Math.round(requestLimit * 0.7);
+          continue;
+        }
+        if (!error.limited || retried) throw error;
+        retried = true;
       }
     }
   }
@@ -626,16 +667,14 @@ Use only the document. If it does not contain the answer, say so. When answering
     drawWork();
     window.scrollTo(0, 0);
     perform(task.label, async (signal, pending) => {
-      let { prompt } = task;
       if (target.tool === 'research') {
         ui.workingText.textContent = 'Searching published papers…';
         target.sources = await RocketResearch.findSources(task.label, target.options, signal);
         if (signal.aborted) throw stopped();
         if (!target.sources.length) throw new Error('No papers matched that question. Try different words or a wider date range.');
         drawPapers(target.sources);
-        prompt = RocketResearch.buildPrompt(task.label, target.sources);
       }
-      await addReply(target, pending, task.label, prompt, signal);
+      await addReply(target, pending, task.label, task.prompt || task.label, signal);
     });
   }
 
@@ -661,11 +700,9 @@ Use only the document. If it does not contain the answer, say so. When answering
       if (target.tool === 'research') {
         const added = isIdea ? [] : await findMorePapers(target, ask, signal);
         if (added.length) {
-          prompt = `More papers:\n${RocketResearch.listPapers(added, target.sources.length + 1)}\n\nEnd of papers.\n\nFollow-up: ${ask}`;
           target.sources = [...target.sources, ...added];
           drawPapers(target.sources);
         }
-        prompt += '\n\nAnswer this follow-up directly, using only the papers provided so far. End every sentence with the number of its paper in square brackets, in the form [n]. If the papers do not cover it, say so.';
       } else if (!isIdea) {
         prompt += '\n\n(If this asks for a change, return the full updated result. If it is a question, answer it directly.)';
       }
