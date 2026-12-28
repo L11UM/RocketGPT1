@@ -17,7 +17,10 @@ Open [http://localhost:8000/](http://localhost:8000/) for the homepage. Direct A
 ## Site structure
 
 - `index.html`, `home.css`, and `home.js` — homepage, prompt examples, and sharing.
-- `rocketgpt.html`, `rocketgpt.css`, and `rocketgpt.js` — Rocket 2.0 writing, code, and text tools.
+- `rocketgpt.html`, `rocketgpt.css`, and `rocketgpt.js` — Rocket 2.0 writing, research, code, and text tools, follow-ups, and saved work.
+- `rocket-research.js` — paper search through OpenAlex, the research prompt, and the citation check.
+- `rocket-render.js` and `rocket-files.js` — result formatting, and reading PDFs and text files in the browser.
+- `assets/pdfjs/` — Mozilla's PDF.js (Apache 2.0), loaded only when someone adds a PDF.
 - `MakingGPT/` — experimental model training code and instructions; not currently linked from the public site while model training is in progress.
 - `nall-e.html`, `nall-e.css`, and `nall-e.js` — NALL-E image generation and its temporary gallery.
 - `blog.html`, `blog.css`, `blog.js`, and `blog/posts.json` — blog archive and story pages.
@@ -27,17 +30,19 @@ Open [http://localhost:8000/](http://localhost:8000/) for the homepage. Direct A
 - `site.css` and `site.js` — shared theme, navigation styles, and homepage prompt-of-the-day behavior.
 - `manifest.json`, the PWA icon assets, `robots.txt`, and `sitemap.xml` — install, crawler, and discovery metadata.
 
-Rocket 2.0 sends prompts to Pollinations' free third-party AI model directly from the browser; no account or API key is required. It can draft natural-sounding text and code, summarize or translate text, make it clearer, identify its main topic or tone, and find details such as names or dates. It does not execute generated code or independently run external workflows. The model is not trained or hosted by RocketGPT. The free service is best-effort and rate-limited to one response per public IP every 30 seconds. Do not send sensitive information. Web search is not available.
+Rocket 2.0 sends prompts to Pollinations' free third-party AI model directly from the browser; no account or API key is required. It can draft natural-sounding text and code, summarize or translate text, make it clearer, identify its main topic or tone, and find details such as names or dates. It does not execute generated code or independently run external workflows. The model is not trained or hosted by RocketGPT. The free service is best-effort and rate-limited to one response per public IP every 45 seconds. Do not send sensitive information. General web search is not available.
 
 The public homepage contains search-friendly information about Rocket 2.0, with an XML sitemap at `https://rocketgpt.net/sitemap.xml`. To request Google indexing, verify `rocketgpt.net` in Google Search Console and submit that sitemap. Google decides whether and when to index or rank pages; no code change can guarantee viral reach or instant results.
 
 The homepage and Rocket 2.0 tools page include native sharing with a clipboard fallback, and use a 1200×630 branded social preview image when shared. No analytics or tracking are installed.
 
-The RocketGPT blog is at `blog.html`; dated product updates and daily editorial notes live in `blog/posts.json`. GitHub Actions is scheduled to run `scripts/publish_daily_blog.py` daily, add an editorial note from its curated rotation, regenerate `blog/feed.xml` and static story pages, update `sitemap.xml`, and deploy the updated static site. If scheduled runs miss days, the next successful run fills in the missing daily notes. GitHub Actions must be enabled and the account must be in good standing for scheduled publishing and deployment. Daily notes are not claims of new product releases.
+The RocketGPT blog is at `blog.html`; dated product updates and daily editorial notes live in `blog/posts.json`. GitHub Actions is scheduled to run `scripts/publish_daily_blog.py` daily, add an editorial note from its curated rotation, regenerate `blog/feed.xml` and static story pages, update `sitemap.xml`, and deploy the updated static site. Missed days are skipped rather than backdated. GitHub Actions must be enabled and the account must be in good standing for scheduled publishing and deployment. Daily notes are not claims of new product releases.
 
 The showcase-only merchandise preview is at `store.html`. It displays concept art for a RocketGPT hat, shirt, and hoodie; it does not take orders or payments.
 
-The Rocket 2.0 page provides three focused tools powered by a large language model: write natural-sounding text, draft computer code in a selected programming language, and work with text you provide by summarizing, finding its main topic or tone, translating, pulling out key details, or making it clearer. Each submission produces a standalone result. Results can be copied or downloaded as text. The provider's rate limit allows about one response per public IP every 30 seconds.
+The Rocket 2.0 page provides four tools powered by a large language model: write text, research a question, work with code (write, fix, explain, or improve it), and work with text or a PDF. Any result can be refined with follow-ups, copied, or downloaded. The last 15 results are saved in the visitor's browser only.
+
+The research tool sends the question to [OpenAlex](https://openalex.org), a free index of published papers, and gives the model up to eight abstracts to answer from. Each citation links to its paper, citations to papers that were not provided are removed, and the page reports how many points have no source. The model reads abstracts, not full papers, and a link does not prove that the paper was read correctly. OpenAlex allows about 100 searches per visitor per day without a key. The provider's rate limit allows about one response per public IP every 45 seconds.
 
 `nall-e.html` is RocketGPT's NALL-E text-to-image experience. It sends prompts directly from the browser to Pollinations' public image service and displays a downloadable result; no OpenAI key, Render image endpoint, or owner account is required. The provider controls availability and may rate-limit or reject requests. Prompts are sent to Pollinations, so users should not enter sensitive information. NALL-E uses a third-party image service rather than a model trained from scratch by RocketGPT.
 
@@ -51,8 +56,9 @@ GitHub Pages hosts the frontend. The scheduled `.github/workflows/daily-blog.yml
 
 ## Tests
 
-Run the daily publishing and RSS tests with:
+Run the publishing, research, and server tests with:
 
 ```sh
 python3 -m unittest scripts.test_publish_daily_blog
+node --test server.test.js
 ```

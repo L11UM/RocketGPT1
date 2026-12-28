@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark light" />
   <title>RocketGPT | AI creative tools</title>
-  <meta name="description" content="Rocket 2.0 is a task-focused AI tool powered by a large language model. Use it to write text, generate code, summarize, translate, and find key details." />
+  <meta name="description" content="Ask Rocket 2.0 a research question and get an answer linked to real papers. It also writes text, works with code, and reads your documents." />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="theme-color" content="#080b12" />
   <link rel="canonical" href="https://rocketgpt.net/" />
@@ -15,7 +15,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="RocketGPT" />
   <meta property="og:title" content="RocketGPT | AI creative tools" />
-  <meta property="og:description" content="Rocket 2.0 is a task-focused AI tool powered by a large language model. Use it to write text, generate code, summarize, translate, and find key details." />
+  <meta property="og:description" content="Ask Rocket 2.0 a research question and get an answer linked to real papers. It also writes text, works with code, and reads your documents." />
   <meta property="og:url" content="https://rocketgpt.net/" />
   <meta property="og:image" content="https://rocketgpt.net/rocketgpt-share.png?v=llm-tools-20261107" />
   <meta property="og:image:type" content="image/png" />
@@ -24,7 +24,7 @@
   <meta property="og:image:alt" content="Rocket 2.0 — text and code tools powered by a large language model." />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="RocketGPT | AI creative tools" />
-  <meta name="twitter:description" content="Rocket 2.0 is a task-focused AI tool powered by a large language model. Use it to write text, generate code, summarize, translate, and find key details." />
+  <meta name="twitter:description" content="Ask Rocket 2.0 a research question and get an answer linked to real papers. It also writes text, works with code, and reads your documents." />
   <meta name="twitter:image" content="https://rocketgpt.net/rocketgpt-share.png?v=llm-tools-20261107" />
   <script src="/site.js"></script>
   <script type="application/ld+json">
@@ -81,10 +81,11 @@
               }
             },
             {
+              "@type": "Question",
               "name": "Can Rocket 2.0 browse the web?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "No. The current free experience does not have web search, so it cannot verify live news or current webpages."
+                "text": "No. Its research tool searches an index of published papers, but Rocket 2.0 does not have general web search, so it cannot verify live news or current webpages."
               }
             }
           ]
@@ -93,7 +94,7 @@
           "@type": "WebApplication",
           "name": "Rocket 2.0",
           "url": "https://rocketgpt.net/rocketgpt.html",
-          "description": "A free browser-based AI tool powered by a third-party large language model (LLM), for writing text, generating computer code, summarizing, translating, rewriting, and finding details in text.",
+          "description": "A free browser-based AI tool powered by a third-party large language model (LLM), for researching questions with published papers, writing text, working with computer code, summarizing, translating, rewriting, and finding details in text.",
           "applicationCategory": "UtilitiesApplication",
           "operatingSystem": "Any",
           "publisher": { "@id": "https://rocketgpt.net/#organization" },
@@ -141,17 +142,32 @@
     <section class="hero" aria-labelledby="hero-title">
       <p class="eyebrow">ROCKETGPT · YOUR IDEAS, CLEARED FOR LAUNCH</p>
       <h1 id="hero-title">Your next big idea has a launch button.</h1>
-      <p class="lead">Rocket 2.0 is a task-focused AI tool powered by a large language model (LLM). Use it to write text, generate computer code, or summarize, translate, rewrite, and find key details in text.</p>
+      <p class="lead">Rocket 2.0 researches questions using real published papers, writes text, works with code, and reads your documents. Tell it what you want to make or find out.</p>
       <form class="hero-composer" action="/rocketgpt.html" method="get">
-        <label class="sr-only" for="heroPrompt">What do you want to make?</label>
-        <input id="heroPrompt" name="prompt" maxlength="4000" required placeholder="What do you want to make?" autocomplete="off" />
+        <label class="sr-only" for="heroPrompt">What do you want to make or find out?</label>
+        <input id="heroPrompt" name="prompt" maxlength="4000" required placeholder="What do you want to make or find out?" autocomplete="off" />
         <input type="hidden" name="launch" value="1" />
         <button type="submit">Launch Rocket <span aria-hidden="true">↗</span></button>
+        <button class="hero-research" type="submit" name="tool" value="research">Research it</button>
       </form>
       <p class="hero-footnote">No account or API key. Don't enter sensitive information.</p>
       <img class="hero-rocket" src="/rocketgpt-logo.svg" alt="" aria-hidden="true" />
       <button class="cta share-cta" id="shareRocket" type="button">Share Rocket 2.0 <span aria-hidden="true">↗</span></button>
       <p class="share-status" id="shareStatus" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="research-feature" aria-labelledby="research-title">
+      <div>
+        <p class="eyebrow">New in Rocket 2.0</p>
+        <h2 id="research-title">Research answers that show their sources</h2>
+        <p>Ask in plain English. Rocket 2.0 finds published papers, answers from their abstracts, and links each point to the paper it came from. It also tells you how many points have no source.</p>
+        <a class="cta" href="/rocketgpt.html?tool=research">Ask a research question</a>
+      </div>
+      <ul>
+        <li><a href="/rocketgpt.html?tool=research&amp;launch=1&amp;prompt=Does+spaced+repetition+improve+long-term+memory%3F">Does spaced repetition improve long-term memory?</a></li>
+        <li><a href="/rocketgpt.html?tool=research&amp;launch=1&amp;prompt=Why+do+language+models+make+things+up%3F">Why do language models make things up?</a></li>
+        <li><a href="/rocketgpt.html?tool=research&amp;launch=1&amp;prompt=Does+remote+work+make+people+more+productive%3F">Does remote work make people more productive?</a></li>
+      </ul>
     </section>
 
     <section class="prompt-feature" aria-labelledby="daily-prompt-title">
@@ -207,16 +223,16 @@
     <section aria-label="What you can do with Rocket 2.0">
       <div class="features">
         <article class="feature">
-          <h2>Generate computer code</h2>
-          <p>Describe a coding task and get a code draft with a concise explanation. Generated code is not executed.</p>
+          <h2>Work with code</h2>
+          <p>Write new code, or paste yours to fix, explain, or improve it. Rocket 2.0 does not run the code.</p>
         </article>
         <article class="feature">
           <h2>Work with text</h2>
-          <p>Summarize long text, translate it, make it easier to read, find its main topic, or pull out important names and dates.</p>
+          <p>Paste text or add a PDF, then ask questions about it, summarize it, translate it, or pull out names and dates.</p>
         </article>
         <article class="feature">
           <h2>Draft natural-sounding text</h2>
-          <p>Create or revise text for a requested tone, audience, and format with focused instructions.</p>
+          <p>Create text for the tone, audience, and format you need, then keep refining it with follow-ups.</p>
         </article>
       </div>
     </section>
@@ -241,8 +257,8 @@
 
     <section aria-labelledby="about-title">
       <h2 id="about-title">What is Rocket 2.0?</h2>
-      <p>Rocket 2.0 is a browser-based AI tool powered by a large language model (LLM) provided through Pollinations. Choose a focused tool to write natural-sounding text, generate computer code, or work with text you provide: summarize it, translate it, make it clearer, find its main topic, or pull out key details. RocketGPT has not trained or hosted the model. Suggestions and code may be inaccurate and should be checked before use.</p>
-      <p>Rocket 2.0 processes text submitted through its tools, but it does not execute generated code or independently run external workflows. The anonymous free service is best-effort and rate-limited to one response per public IP address every 30 seconds. Availability and limits are controlled by the provider. Submitted text is sent to that provider, so do not enter passwords, payment information, or other sensitive details.</p>
+      <p>Rocket 2.0 is a browser-based AI tool powered by a large language model (LLM) provided through Pollinations. Choose a focused tool to write natural-sounding text, generate computer code, research a question using published papers indexed by OpenAlex, or work with text you provide: ask about it, summarize it, translate it, make it clearer, or pull out key details. RocketGPT has not trained or hosted the model. Suggestions and code may be inaccurate and should be checked before use.</p>
+      <p>Rocket 2.0 processes text submitted through its tools, but it does not execute generated code or independently run external workflows. The anonymous free service is best-effort and rate-limited to one response per public IP address every 45 seconds. Availability and limits are controlled by the provider. Submitted text is sent to that provider, so do not enter passwords, payment information, or other sensitive details.</p>
     </section>
 
     <section aria-labelledby="faq-title">
@@ -256,7 +272,7 @@
       <h3>Do I need an OpenAI key?</h3>
       <p>No. Rocket 2.0 uses Pollinations' third-party AI service, not the OpenAI API.</p>
       <h3>Can Rocket 2.0 browse the web?</h3>
-      <p>No. The current free experience does not have web search, so it cannot verify live news or current webpages.</p>
+      <p>No. Its research tool searches an index of published papers, but Rocket 2.0 does not have general web search, so it cannot verify live news or current webpages.</p>
     </section>
 
     <footer>

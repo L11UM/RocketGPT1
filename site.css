@@ -682,3 +682,25 @@ html[data-theme="light"] .bubble a { color: #496a34; }
   .hero-rocket { animation: none; }
   .hero-composer button { transition: none; }
 }
+
+/* Homepage: research in Rocket 2.0 */
+.hero-composer .hero-research { border: 1px solid #39475a; background: transparent; color: #f3f6fb; }
+html[data-theme="light"] .hero-composer .hero-research { border-color: #d7dce4; color: #171717; }
+.research-feature { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: clamp(20px, 4vw, 44px); margin: 24px 0; padding: clamp(20px, 4vw, 36px); border: 1px solid #e4e6df; border-radius: 14px; background: #f7f8f6; }
+.research-feature h2 { margin: 0 0 10px; font-size: clamp(23px, 4vw, 32px); line-height: 1.15; }
+.research-feature .cta { margin-top: 14px; }
+.research-feature ul { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
+.research-feature li a { display: flex; min-height: 52px; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 16px; border: 1px solid #e0e3dc; border-radius: 9px; background: #fff; color: #242a33; font-size: 14px; line-height: 1.4; text-decoration: none; }
+.research-feature li a::after { color: #53763a; content: "→"; }
+.research-feature li a:hover, .research-feature li a:focus-visible { border-color: var(--rocket-orange); }
+html[data-theme="dark"] .research-feature { border-color: var(--space-line); background: linear-gradient(145deg, rgba(22, 34, 50, .72), rgba(12, 17, 27, .92)); }
+html[data-theme="dark"] .research-feature .cta { border-color: var(--rocket-orange); background: var(--rocket-orange); color: #1b1010; }
+html[data-theme="dark"] .research-feature li a { border-color: var(--space-line); background: var(--space-900); color: var(--space-text); }
+html[data-theme="dark"] .research-feature li a::after { color: #ff9a7e; }
+@media (max-width: 760px) { .research-feature { grid-template-columns: 1fr; } }
+.hero-composer button { flex: none; padding: 0 16px; white-space: nowrap; }
+.hero > :not(.hero-rocket) { position: relative; z-index: 1; }
+@media (max-width: 760px) {
+  body.home-page { overflow-x: clip; }
+  html[data-theme] .hero-rocket { width: 38%; height: 30%; opacity: .3; }
+}

@@ -4,11 +4,12 @@ const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
 const { Readable } = require('node:stream');
-const { buildFallbackReply, buildSystemInstruction, buildCurrentDateReply, handleChat, handleFeedback } = require('./server.js');
+const { buildFallbackReply, buildSystemInstruction, buildCurrentDateReply, handleChat, handleFeedback, resolvePublicFile } = require('./server.js');
+const research = require('./rocket-research.js');
 
 test('system instruction includes the current date in UTC', () => {
   const instruction = buildSystemInstruction(new Date('2026-10-21T12:00:00.000Z'));
-  assert.match(instruction, /current date is 2026-10-21 \(UTC\)/);
+  assert.match(instruction, /current date: 2026-10-21 \(UTC\)/i);
   assert.match(instruction, /never substitute a date or year inferred from training data/i);
   assert.match(instruction, /Do not invent facts, sources, capabilities, or actions/);
   assert.match(instruction, /If the user corrects an earlier answer, re-check it/i);
@@ -179,4 +180,39 @@ test('handleChat sends Responses API requests to OpenAI and extracts web citatio
     if (previousEnvironment.model === undefined) delete process.env.OPENAI_MODEL;
     else process.env.OPENAI_MODEL = previousEnvironment.model;
   }
+});
+
+test('resolvePublicFile serves site files and hides private ones', () => {
+  for (const url of ['/', '/rocketgpt.html?tool=research', '/assets/pdfjs/pdf.min.mjs', '/blog/posts.json', '/pwa-icon-192.png']) {
+    assert.ok(resolvePublicFile(url), url);
+  }
+  for (const url of ['/.env.example', '/%2eenv.example', '/.git/config', '/assets/../.git/config', '/../package.json', '/server.js', '/SERVER.JS', '//server.js', '/scripts/publish_daily_blog.py', '/MakingGPT/README.md', '/README.md', '/%E0%A4%A']) {
+    assert.equal(resolvePublicFile(url), null, url);
+  }
+});
+
+test('research search asks by meaning first, then by keywords, using filters both support', () => {
+  const [semantic, keyword] = research.buildUrls('Does remote work make people more productive?', { since: 2023, reviews: true })
+    .map((url) => new URL(url).searchParams);
+  assert.equal(semantic.get('search.semantic'), 'Does remote work make people more productive?');
+  assert.match(semantic.get('filter'), /publication_year:2023-\d{4},type:review/);
+  assert.match(keyword.get('filter'), /title_and_abstract\.search:remote work productive$/);
+  assert.doesNotMatch(semantic.get('filter'), /from_publication_date/);
+});
+
+test('research sources are rebuilt from the index, deduplicated and limited to safe links', () => {
+  const text = 'Abstract: ' + 'Sleep helped memory in this small trial of adults. '.repeat(5);
+  const index = {};
+  text.trim().split(' ').forEach((word, position) => (index[word] ||= []).push(position));
+  const work = { title: 'Sleep and <i>memory</i>', doi: 'https://doi.org/10.1/a', abstract_inverted_index: index, open_access: { is_oa: true, oa_url: 'javascript:alert(1)' } };
+  const sources = research.pickSources([work, { ...work, title: 'Sleep and memory' }, { title: 'No abstract', doi: 'https://doi.org/10.1/b' }]);
+  assert.equal(sources.length, 1);
+  assert.equal(sources[0].title, 'Sleep and memory');
+  assert.match(sources[0].abstract, /^Sleep helped memory/);
+  assert.equal(sources[0].freeUrl, '');
+});
+
+test('citation check counts unsupported points and citations to papers that were not provided', () => {
+  const check = research.checkCitations('Yes [1][3].\n\n## What the papers found\n- Faster [2, 4]\n- Range [1-2]\n- Made up [99]\n- No source', 8);
+  assert.deepEqual(check, { points: 5, unsupported: 2, invalid: 1, used: [1, 2, 3, 4] });
 });

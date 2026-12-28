@@ -2,7 +2,7 @@
   "id": "/",
   "name": "RocketGPT",
   "short_name": "RocketGPT",
-  "description": "Rocket 2.0 uses a large language model to write text, generate code, summarize, translate, and find key details.",
+  "description": "Rocket 2.0 researches questions with real papers, writes text, works with code, and reads documents.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

@@ -10,8 +10,14 @@ const MIME_TYPES = {
   '.css': 'text/css; charset=utf-8',
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
-  '.svg': 'image/svg+xml; charset=utf-8'
+  '.json': 'application/json; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8'
 };
+const PRIVATE_PATHS = new Set(['makinggpt', 'node_modules', 'package-lock.json', 'package.json', 'scripts', 'server.js', 'server.test.js']);
 
 function buildFallbackReply(question) {
   const text = String(question || '').trim();
@@ -222,17 +228,30 @@ async function handleFeedback(request, response) {
   }
 }
 
+// Only public site files are served: never dotfiles such as .env, server code, or unknown file types.
+function resolvePublicFile(url) {
+  let requestedPath;
+  try {
+    requestedPath = decodeURIComponent(url.split('?')[0]);
+  } catch {
+    return null;
+  }
+  const parts = requestedPath.split(/[/\\]+/).filter(Boolean);
+  if (requestedPath.includes('\0') || parts.some((part) => part.startsWith('.')) || PRIVATE_PATHS.has(parts[0]?.toLowerCase())) return null;
+  const filePath = path.join(ROOT, ...(parts.length ? parts : ['index.html']));
+  if (!MIME_TYPES[path.extname(filePath).toLowerCase()] || !fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) return null;
+  return filePath;
+}
+
 function serveStatic(request, response) {
-  const requestedPath = request.url === '/' ? '/rocketgpt.html' : request.url.split('?')[0];
-  const safePath = path.normalize(requestedPath).replace(/^([.][.][/\\])+/, '');
-  const filePath = path.join(ROOT, safePath);
-  if (!filePath.startsWith(ROOT) || !fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
+  const filePath = resolvePublicFile(request.url);
+  if (!filePath) {
     response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     response.end('Not found');
     return;
   }
 
-  response.writeHead(200, { 'Content-Type': MIME_TYPES[path.extname(filePath)] || 'application/octet-stream' });
+  response.writeHead(200, { 'Content-Type': MIME_TYPES[path.extname(filePath).toLowerCase()], 'X-Content-Type-Options': 'nosniff' });
   fs.createReadStream(filePath).pipe(response);
 }
 
@@ -276,6 +295,7 @@ module.exports = {
   buildSystemInstruction,
   buildCurrentDateReply,
   readBody,
+  resolvePublicFile,
   handleChat,
   handleFeedback,
   serveStatic,
