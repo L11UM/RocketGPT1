@@ -100,6 +100,14 @@
   const byStanding = (works) => works.map((work, index) => ({ work, score: Math.log10((work.cited_by_count || 0) + 1) - index * 0.08 }))
     .sort((a, b) => b.score - a.score).map(({ work }) => work);
 
+  // Searching by meaning ignores quality. Reviews of many studies, and papers others rely on, tell a reader more than one small study.
+  const pooled = /systematic(?:ally)? review|meta-?analy|umbrella review|scoping review|cochrane/i;
+  const byEvidence = (works) => works.map((work, index) => ({
+    work,
+    score: Math.log10((work.cited_by_count || 0) + 1) * 0.5 - index * 0.1
+      + (pooled.test(`${work.title} ${work.primary_location?.source?.display_name}`) ? 1 : work.type === 'review' ? 0.5 : 0)
+  })).sort((a, b) => b.score - a.score).map(({ work }) => work);
+
   function pickSources(works) {
     const seen = new Set();
     return works.map(toSource).filter((source) => {
@@ -123,7 +131,7 @@
             : `The paper index is unavailable right now (HTTP ${response.status}).`);
         }
         const works = (await response.json()).results || [];
-        const found = pickSources(url.includes('search.semantic') ? works : byStanding(works));
+        const found = pickSources(url.includes('search.semantic') ? byEvidence(works) : byStanding(works));
         if (found.length > sources.length) sources = found;
         if (sources.length >= 4) return sources;
       } catch (error) {
@@ -150,7 +158,9 @@
 
   /* ---------- Checking claims ---------- */
 
-  const sentencesIn = (text) => (text.replace(/\s+/g, ' ').match(/[^.!?]+(?:[.!?](?=\d)[^.!?]*)*(?:[.!?]+["”’)]*|$)/g) || []).map((part) => part.trim()).filter(Boolean);
+  // Full stops inside a shortened word, as in "D.A.R.E." or "e.g.", do not end a sentence.
+  const dots = /\b(?:\p{L}\.)+(?=\p{L}\.)|\b(?:\p{L}\.){2,}(?=\s+[\p{Ll}\d(]|[,;)])|(?<=\.)\p{L}\.(?=\s+[\p{Ll}\d(]|[,;)])|\b(?:vs|al|Dr|Prof|St|approx|Fig)\.(?=\s)/gu;
+  const sentencesIn = (text) => (text.replace(/\s+/g, ' ').replace(dots, (word) => word.replaceAll('.', '\u2024')).match(/[^.!?]+(?:[.!?](?=\d)[^.!?]*)*(?:[.!?]+["”’)]*|$)/g) || []).map((part) => part.replaceAll('\u2024', '.').trim()).filter(Boolean);
 
   /* Picks the statements in a text that a study could settle, keeping their order. */
   function pickClaims(text, limit = 4) {
@@ -364,5 +374,5 @@ Fill in this shape, keeping the line breaks. Replace everything in angle bracket
     return rest.length && bare(first) === bare(question) ? rest.join('\n').trim() : answer;
   }
 
-  return { loadSources, pickClaims, buildCheck, readVerdicts, verdicts, sentencesIn, tidy, trimEcho, buildPrompt, buildFollowUp, clip, followUpQuery, missingNames, relevantSources, buildUrls, checkPoint, listPapers, findSources, formatReferences, keywords, pickSources, readAbstract };
+  return { loadSources, pickClaims, buildCheck, readVerdicts, verdicts, sentencesIn, tidy, trimEcho, buildPrompt, buildFollowUp, clip, followUpQuery, missingNames, relevantSources, buildUrls, byEvidence, checkPoint, listPapers, findSources, formatReferences, keywords, pickSources, readAbstract };
 });

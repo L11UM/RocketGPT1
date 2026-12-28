@@ -244,6 +244,11 @@ test('papers are numbered, and long abstracts are shortened from the middle to f
   assert.ok(research.buildPrompt('Does it last?', papers, 12000).length <= 12000);
 });
 
+test('a claim with a dotted abbreviation stays whole', () => {
+  assert.deepEqual(research.pickClaims('The D.A.R.E. program prevents drug use among teenagers. Trees lower air temperature in the U.S. Then more.'),
+    ['The D.A.R.E. program prevents drug use among teenagers.', 'Trees lower air temperature in the U.S.']);
+});
+
 test('tidy strips leftover template brackets, also while a sentence is still arriving', () => {
   assert.equal(research.tidy('<Results are mixed.> [1]\n\n- <One trial found gains> [2]\n- p < 0.05 [3]'), 'Results are mixed. [1]\n\n- One trial found gains [2]\n- p < 0.05 [3]');
   assert.equal(research.tidy('<Results are'), 'Results are');
