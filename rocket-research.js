@@ -9,7 +9,7 @@
   const endpoint = 'https://api.openalex.org/works';
   const fields = 'id,doi,title,publication_year,authorships,primary_location,open_access,cited_by_count,type,abstract_inverted_index';
   const maxSources = 8;
-  const maxAbstract = 1300;
+  const maxAbstract = 2400;
   const stopwords = new Set(('a an and are as at be been by can could did do does for from get give good had has have help how i if in into is it its make makes many may me might more most much my need of on or our people really should so some tell than that the their them there these they thing things this to use was we were what when where which who why will with would you your best better about affect effect effects').split(' '));
 
   function keywords(question) {
