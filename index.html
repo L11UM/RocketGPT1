@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark light" />
-  <title>RocketGPT | Practical AI tools</title>
-  <meta name="description" content="Ask Rocket 2.0 a research question and get an answer linked to real papers. It also writes text, works with code, and reads your documents." />
+  <title>RocketGPT | Check claims and get answers from real papers</title>
+  <meta name="description" content="Check a claim or ask a question, and Rocket 2.0 answers with links to real published papers. Free, with no account." />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="theme-color" content="#ffffff" />
   <link rel="canonical" href="https://rocketgpt.net/" />
@@ -14,8 +14,8 @@
   <link rel="manifest" href="/manifest.json" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="RocketGPT" />
-  <meta property="og:title" content="RocketGPT | Practical AI tools" />
-  <meta property="og:description" content="Ask Rocket 2.0 a research question and get an answer linked to real papers. It also writes text, works with code, and reads your documents." />
+  <meta property="og:title" content="RocketGPT | Check claims and get answers from real papers" />
+  <meta property="og:description" content="Check a claim or ask a question, and Rocket 2.0 answers with links to real published papers. Free, with no account." />
   <meta property="og:url" content="https://rocketgpt.net/" />
   <meta property="og:image" content="https://rocketgpt.net/rocketgpt-share.png?v=20261229" />
   <meta property="og:image:type" content="image/png" />
@@ -23,8 +23,8 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="RocketGPT. Ask a research question, get an answer linked to real papers." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="RocketGPT | Practical AI tools" />
-  <meta name="twitter:description" content="Ask Rocket 2.0 a research question and get an answer linked to real papers. It also writes text, works with code, and reads your documents." />
+  <meta name="twitter:title" content="RocketGPT | Check claims and get answers from real papers" />
+  <meta name="twitter:description" content="Check a claim or ask a question, and Rocket 2.0 answers with links to real published papers. Free, with no account." />
   <meta name="twitter:image" content="https://rocketgpt.net/rocketgpt-share.png?v=20261229" />
   <script type="application/ld+json">
     {
@@ -109,7 +109,7 @@
   <script src="/site.js?v=20261229"></script>
   <link rel="preload" href="/assets/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/site.css?v=20261229" />
-  <link rel="stylesheet" href="/home.css?v=20261230" />
+  <link rel="stylesheet" href="/home.css?v=20261228p" />
 </head>
 <body>
   <header class="site-header">
@@ -144,7 +144,7 @@
       <div class="hero-inner wrap">
         <div>
           <h1 id="hero-title">Your next big idea has a launch button.</h1>
-          <p class="hero-lead">Rocket 2.0 answers research questions with links to real papers. It also writes, works with code, and reads your documents.</p>
+          <p class="hero-lead">Rocket 2.0 checks claims and answers questions with links to real published papers. It also writes, works with code, and reads your documents.</p>
           <form class="hero-composer" action="/rocketgpt.html" method="get">
             <label class="sr-only" for="heroPrompt">What do you want to make or find out?</label>
             <input id="heroPrompt" name="prompt" maxlength="4000" required placeholder="What do you want to make or find out?" autocomplete="off" />
@@ -153,6 +153,14 @@
             <button class="button button-quiet" type="submit" name="tool" value="research">Research it</button>
           </form>
           <p class="hero-note">Free, with no account needed. <button class="text-button" id="shareRocket" type="button">Share RocketGPT</button> <span id="shareStatus" role="status" aria-live="polite"></span></p>
+          <div class="hero-answers">
+            <h2>See real answers</h2>
+            <ul>
+              <li><a href="/claims/birth-order-personality.html">Does birth order shape your personality?</a></li>
+              <li><a href="/claims/multivitamins-heart-disease.html">Do multivitamins prevent heart disease?</a></li>
+              <li><a href="/claims/spaced-practice-cramming.html">Is spacing out your studying better than cramming?</a></li>
+            </ul>
+          </div>
         </div>
         <img class="hero-rocket" src="/rocketgpt-logo.svg" alt="" />
       </div>
@@ -306,6 +314,6 @@
       </nav>
     </div>
   </footer>
-  <script src="/home.js?v=20261229" defer></script>
+  <script src="/home.js?v=20261228p" defer></script>
 </body>
 </html>

@@ -7,6 +7,10 @@
 .hero-composer input { width: 100%; min-width: 0; min-height: 46px; padding: 0 12px; border: 0; outline: 0; background: transparent; color: var(--ink); font-size: 16px; }
 .hero-composer input::placeholder { color: var(--muted); opacity: 1; }
 .hero-composer .button { flex: none; }
+.hero-answers { margin-top: 34px; }
+.hero-answers h2 { font-size: 15px; font-weight: 650; letter-spacing: 0; }
+.hero-answers ul { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 6px 0 0; padding: 0; list-style: none; }
+.hero-answers a { display: inline-block; padding: 5px 0; font-size: 15px; text-underline-offset: 3px; }
 .hero-note { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 14px; color: var(--muted); font-size: 14px; }
 .text-button { min-height: 32px; padding: 0; border: 0; background: none; color: var(--accent); cursor: pointer; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .hero-rocket { justify-self: center; width: min(300px, 100%); }
@@ -83,3 +87,7 @@
   .hero-composer { align-items: stretch; flex-direction: column; }
   .hero-composer .button { width: 100%; }
 }
+
+/* The dotted flight path stays clear of the text. */
+.hero-path { clip-path: inset(0 0 0 56%); }
+@media (max-width: 900px) { .hero-path { display: none; } .hero-rocket { top: 14px; right: -30px; bottom: auto; width: 128px; opacity: .3; } }

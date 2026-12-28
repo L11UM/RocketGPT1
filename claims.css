@@ -1,0 +1,29 @@
+/* Pages in claims/, built by scripts/build_claims.py */
+.claim { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 40px clamp(32px, 6vw, 88px); padding-top: clamp(36px, 6vw, 72px); padding-bottom: clamp(56px, 8vw, 96px); }
+.claim h1 { max-width: 18ch; font-size: clamp(34px, 5vw, 56px); text-wrap: balance; }
+.claim-line { margin-top: 18px; color: var(--muted); }
+.claim-verdict { margin-top: 28px; }
+.verdict { display: inline-block; padding: 6px 18px 8px; border-radius: 10px; font-size: 24px; font-weight: 650; letter-spacing: -.01em; }
+.verdict-supported { background: var(--accent); color: var(--on-accent); }
+.verdict-contradicted { background: var(--danger); color: var(--bg); }
+.verdict-mixed { background: var(--accent-soft); color: var(--accent); }
+.claim-answer { max-width: 62ch; margin-top: 18px; font-size: 19px; line-height: 1.6; }
+.cite { display: inline-block; min-width: 22px; padding: 0 6px; border-radius: 5px; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 650; line-height: 22px; text-align: center; text-decoration: none; }
+.claim-answer + .claim-note { margin-top: 10px; }
+.claim-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.claim h2 { margin-top: 48px; font-size: 24px; }
+.claim-papers { margin: 14px 0 0; padding: 0; list-style-position: inside; }
+.claim-papers li { padding: 14px 0; border-top: 1px solid var(--line); scroll-margin-top: 90px; }
+.claim-papers li:target { background: var(--surface); }
+.claim-papers a { font-weight: 600; text-underline-offset: 3px; }
+.claim-papers span { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; }
+.claim-note { max-width: 66ch; margin-top: 24px; color: var(--muted); font-size: 14px; line-height: 1.55; }
+.claim-try { align-self: start; padding: 22px; border-radius: 14px; background: var(--surface); }
+.claim-try h2 { margin: 0; font-size: 20px; line-height: 1.25; }
+.claim-try form { display: grid; gap: 8px; margin-top: 14px; }
+.claim-try input { width: 100%; min-height: 46px; padding: 0 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; }
+.claim-try p { margin-top: 10px; color: var(--muted); font-size: 14px; }
+.claim-try h3 { margin-top: 26px; font-size: 15px; }
+.claim-try ul { margin: 8px 0 0; padding: 0; list-style: none; }
+.claim-try li { padding: 9px 0; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.4; }
+@media (max-width: 860px) { .claim { grid-template-columns: minmax(0, 1fr); } }

@@ -15,8 +15,8 @@
   const shareStatus = document.getElementById('shareStatus');
   shareButton.addEventListener('click', async () => {
     const shareData = {
-      title: 'RocketGPT: practical AI tools',
-      text: 'Rocket 2.0 answers research questions with links to real papers, and helps with writing, code and documents.',
+      title: 'RocketGPT',
+      text: 'Paste any claim and see what published papers say about it. Free, no account.',
       url: 'https://rocketgpt.net/'
     };
     try {

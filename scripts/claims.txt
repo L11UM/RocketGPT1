@@ -1,0 +1,52 @@
+slug birth-order-personality
+question Does birth order shape your personality?
+Birth order strongly shapes adult personality.
+**Contradicted.** Two definitive papers found that birth order has little or no substantive effect on personality trait development, and a minuscule relation to intelligence development [1] [2] [3] [4] [5]
+W1794543255|Examining the effects of birth order on personality|Julia M. Rohrer et al.|2015|Proceedings of the National Academy of Sciences|https://doi.org/10.1073/pnas.1506451112
+W2154197656|Birth Order Effects on Personality and Achievement Within Families|Delroy L. Paulhus et al.|1999|Psychological Science|https://doi.org/10.1111/1467-9280.00193
+W2589527972|Born to Lead? The Effect of Birth Order on Non-Cognitive Abilities|Sandra E. Black et al.|2017|The Review of Economics and Statistics|https://doi.org/10.1162/rest_a_00690
+W2136822709|Settling the debate on birth order and personality|Rodica Ioana Damian and Brent W. Roberts|2015|Proceedings of the National Academy of Sciences|https://doi.org/10.1073/pnas.1519064112
+W2151435556|The Identification of Birth Order Personality Attributes|Lawrence Nyman|1995|The Journal of Psychology|https://doi.org/10.1080/00223980.1995.9914947
+SUM ac8729b2
+
+slug multivitamins-heart-disease
+question Do multivitamins prevent heart disease?
+Multivitamins prevent heart disease.
+**Contradicted.** Daily multivitamin supplementation was not significantly associated with reduced cardiovascular events, MI, stroke, or CVD mortality, and current evidence is insufficient to assess benefits and harms for CVD or cancer prevention [1] [2] [4] [5]
+W2110419118|Multivitamins in the Prevention of Cardiovascular Disease in Men: The Physicians' Health Study II Randomized Controlled Trial|Howard D. Sesso et al.|2012|JAMA|https://doi.org/10.1001/jama.2012.14805
+W2167154789|Vitamin, Mineral, and Multivitamin Supplements for the Primary Prevention of Cardiovascular Disease and Cancer: U.S. Preventive Services Task Force Recommendation Statement|Virginia A. Moyer and on behalf of the U.S. Preventive Services Task Force*|2014|Annals of Internal Medicine|https://doi.org/10.7326/m14-0198
+W2156555817|Occurrence of Congenital Heart Defects in Relation to Maternal Multivitamin Use|Lorenzo D. Botto et al.|2000|American Journal of Epidemiology|https://doi.org/10.1093/oxfordjournals.aje.a010291
+W2883834778|Association of Multivitamin and Mineral Supplementation and Risk of Cardiovascular Disease: A Systematic Review and Meta-Analysis|Joon-Seok Kim et al.|2018|Circulation: Cardiovascular Quality and Outcomes|https://doi.org/10.1161/circoutcomes.117.004224
+W4283264158|Vitamin, Mineral, and Multivitamin Supplementation to Prevent Cardiovascular Disease and Cancer: US Preventive Services Task Force Recommendation Statement|US Preventive Services Task Force et al.|2022|JAMA|https://doi.org/10.1001/jama.2022.8970
+SUM 2f45dfc4
+
+slug spaced-practice-cramming
+question Is spacing out your studying better than cramming?
+Spaced practice improves learning compared with cramming.
+**Supported.** Spaced practice is a feasible and cost-effective way to improve learning effectiveness and efficiency compared to cramming [2]; incorporating tests into spaced practice amplifies benefits [1]; repeated spaced retrieval had powerful effects on retention, though the relative schedule had no discernible impact [3]; learning sessions spaced in time with rest periods generally result in better outcomes than massed practice [4]; spacing could significantly result in greater memory strength by alleviating neurocognitive and behavioral properties hampered by cramming [5].
+W2310690298|Spaced Repetition Promotes Efficient and Effective Learning: Policy Implications for Instruction|Sean H. K. Kang|2016|Policy Insights from the Behavioral and Brain Sciences|https://doi.org/10.1177/2372732215624708
+W2153268848|Optimising learning using flashcards: Spacing is more effective than cramming|Nate Kornell|2009|Applied Cognitive Psychology|https://doi.org/10.1002/acp.1537
+W1973332885|Spaced retrieval: Absolute spacing enhances learning regardless of relative spacing.|Jeffrey D. Karpicke and Althea Need Kaminske|2011|Journal of Experimental Psychology: Learning, Memory, and Cognition|https://doi.org/10.1037/a0023436
+W3142100603|Spacing and Interleaving Effects Require Distinct Theoretical Bases: a Systematic Review Testing the Cognitive Load and Discriminative-Contrast Hypotheses|Ouhao Chen et al.|2021|Educational Psychology Review|https://doi.org/10.1007/s10648-021-09613-w
+W4205549332|Evidence of the Spacing Effect and Influences on Perceptions of Learning and Science Curricula|Xuechen Yuan|2022|Cureus|https://doi.org/10.7759/cureus.21201
+SUM 4a25d21d
+
+slug blue-light-melatonin
+question Does blue light in the evening lower your melatonin?
+Exposure to blue light in the evening suppresses melatonin.
+**Supported.** Room light and blue LED light exert a profound suppressive effect on melatonin onset and duration, with blue light from LEDs being stronger than standard white fluorescent light for melatonin suppression [1][2][3][4][5].
+W2117620800|Blue light from light-emitting diodes elicits a dose-dependent suppression of melatonin in humans|K. West et al.|2010|Journal of Applied Physiology|https://doi.org/10.1152/japplphysiol.01413.2009
+W2167662135|Exposure to Room Light before Bedtime Suppresses Melatonin Onset and Shortens Melatonin Duration in Humans|Joshua J. Gooley et al.|2010|The Journal of Clinical Endocrinology & Metabolism|https://doi.org/10.1210/jc.2010-2098
+W57105425|The impact of light from computer monitors on melatonin levels in college students.|Mariana G. Figueiro et al.|2011|PubMed|https://pubmed.ncbi.nlm.nih.gov/21552190
+W2025057662|Some Perturbations That Disturb the Circadian Melatonin Rhythm|Russel Joseph Reiter and Bruce A. Richardson|1992|Chronobiology International|https://doi.org/10.3109/07420529209064541
+W2036522562|Blue blocker glasses impede the capacity of bright light to suppress melatonin production|Alexandre Sasseville et al.|2006|Journal of Pineal Research|https://doi.org/10.1111/j.1600-079x.2006.00332.x
+SUM 9a692078
+
+slug green-spaces-mental-health
+question Are green spaces good for your mental health?
+Green spaces are linked to better mental health.
+**Supported.** Green spaces are linked to better mental health, with higher levels of neighborhood green space associated with lower symptomology for depression, anxiety, and stress, and green space visits associated with lower mental distress and reduced medication use; however, low-lying vegetation was not consistently beneficial, and inland-blue space visits were linked to greater anxiety medication use [1] [2] [3]
+W2030353587|Exposure to Neighborhood Green Space and Mental Health: Evidence from the Survey of the Health of Wisconsin|Kirsten M. M. Beyer et al.|2014|International Journal of Environmental Research and Public Health|https://doi.org/10.3390/ijerph110303453
+W3157179534|Associations between green/blue spaces and mental health across 18 countries|Mathew P. White et al.|2021|Scientific Reports|https://doi.org/10.1038/s41598-021-87675-0
+W2966577045|Association of Urban Green Space With Mental Health and General Health Among Adults in Australia|Thomas Astell‐Burt and Xiaoqi Feng|2019|JAMA Network Open|https://doi.org/10.1001/jamanetworkopen.2019.8209
+SUM 22cf851a

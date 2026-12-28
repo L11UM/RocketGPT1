@@ -24,6 +24,7 @@ Open [http://localhost:8000/](http://localhost:8000/) for the homepage. Direct A
 - `rocketcheck.js`, `rocketcheck-worker.mjs`, and `rocketcheck-core.mjs` — run RocketCheck in the browser, only when someone asks for it.
 - `assets/rocketcheck/` — the RocketCheck model, its word list, and its license notice.
 - `assets/ort/` — ONNX Runtime Web (MIT), which runs the model.
+- `claims/` — answers Rocket 2.0 really gave, as plain pages with their own share pictures. Built by `scripts/build_claims.py` from `scripts/claims.txt`. Read an answer against its papers before adding it.
 - `RocketCheck/` — training code, scores, and limits. Not published on the site.
 - `research.html`, `research.css`, and `research.js` — the Research page and its live demo.
 - `rocket-render.js` and `rocket-files.js` — result formatting, and reading PDFs and text files in the browser.
