@@ -38,6 +38,8 @@
     return text.replace(/\r\n?/g, '\n').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
   }
 
+  const isCode = (name) => /\.(py|m?js|tsx?|jsx|css|sql|java|go|rb|php|c|h|cpp|cs|rs|sh|ya?ml)$/i.test(name);
+
   /* Fits a long document into one request: the best-matching passages for a question, otherwise the beginning. */
   function fit(text, limit, question) {
     if (text.length <= limit) return { text, trimmed: false };
@@ -52,5 +54,5 @@
     return { text: ranked.sort((a, b) => a.index - b.index).map(({ index }) => chunks[index]).join('\n[…]\n'), trimmed: true };
   }
 
-  window.RocketFiles = { fit, read };
+  window.RocketFiles = { fit, isCode, read };
 })();

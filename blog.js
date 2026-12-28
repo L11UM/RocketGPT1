@@ -6,6 +6,9 @@ const searchInput = document.getElementById('blogSearch');
 const canonicalLink = document.querySelector('link[rel="canonical"]');
 let allPosts = [];
 let selectedCategory = 'All';
+const pageSize = 13;
+let shown = pageSize;
+const showMore = document.getElementById('showMore');
 
 const postSlug = (post) => {
   const titleSlug = (post.slug || post.title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -117,7 +120,7 @@ function makePost(post, { detail = false, featured = false } = {}) {
     const actions = document.createElement('div');
     actions.className = 'post-share-actions';
     const shareButton = document.createElement('button');
-    shareButton.className = 'share-story';
+    shareButton.className = 'button button-quiet share-story';
     shareButton.type = 'button';
     shareButton.textContent = 'Share this story';
     const shareStatus = document.createElement('span');
@@ -142,18 +145,6 @@ function makePost(post, { detail = false, featured = false } = {}) {
     });
     actions.append(shareButton, shareStatus);
     content.append(body, actions);
-  } else {
-    const readLink = document.createElement('a');
-    readLink.className = 'read-story';
-    readLink.href = articleUrlFor(post);
-    readLink.setAttribute('aria-label', `Read story: ${post.title}`);
-    const readLabel = document.createElement('span');
-    readLabel.textContent = 'Read story';
-    const arrow = document.createElement('span');
-    arrow.setAttribute('aria-hidden', 'true');
-    arrow.textContent = '↗';
-    readLink.append(readLabel, arrow);
-    content.append(readLink);
   }
 
   article.append(content);
@@ -171,6 +162,7 @@ function renderFilters(posts) {
     button.setAttribute('aria-pressed', String(category === selectedCategory));
     button.addEventListener('click', () => {
       selectedCategory = category;
+      shown = pageSize;
       categoryFilters.querySelectorAll('.category-filter').forEach((filter) => {
         filter.setAttribute('aria-pressed', String(filter.textContent === (category === 'All' ? 'All stories' : category)));
       });
@@ -194,8 +186,9 @@ function renderList() {
     empty.textContent = 'No stories match that search. Try another title or category.';
     postsContainer.replaceChildren(empty);
   } else {
-    postsContainer.replaceChildren(...visiblePosts.map((post, index) => makePost(post, { featured: index === 0 })));
+    postsContainer.replaceChildren(...visiblePosts.slice(0, shown).map((post, index) => makePost(post, { featured: index === 0 })));
   }
+  showMore.hidden = visiblePosts.length <= shown;
   postCount.textContent = `${visiblePosts.length} ${visiblePosts.length === 1 ? 'story' : 'stories'}`;
 }
 
@@ -223,7 +216,7 @@ async function loadPosts() {
       const backLink = document.createElement('a');
       backLink.className = 'back-link';
       backLink.href = '/blog.html';
-      backLink.textContent = '← All stories';
+      backLink.textContent = 'All stories';
       postsContainer.classList.add('is-detail');
       postsContainer.replaceChildren(backLink, makePost(selectedPost, { detail: true }));
       postCount.textContent = '1 story';
@@ -233,7 +226,16 @@ async function loadPosts() {
     } else {
       renderFilters(allPosts);
       renderList();
-      searchInput?.addEventListener('input', renderList);
+      searchInput?.addEventListener('input', () => {
+        shown = pageSize;
+        renderList();
+      });
+      showMore.addEventListener('click', () => {
+        const next = shown;
+        shown += 12;
+        renderList();
+        postsContainer.children[next]?.querySelector('.post-title-link')?.focus();
+      });
     }
   } catch (error) {
     console.error(error);

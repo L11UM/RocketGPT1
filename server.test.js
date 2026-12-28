@@ -212,9 +212,13 @@ test('research sources are rebuilt from the index, deduplicated and limited to s
   assert.equal(sources[0].freeUrl, '');
 });
 
-test('citation check counts unsupported points and citations to papers that were not provided', () => {
-  const check = research.checkCitations('Yes [1][3].\n\n## What the papers found\n- Faster [2, 4]\n- Range [1-2]\n- Made up [99]\n- No source', 8);
-  assert.deepEqual(check, { points: 5, unsupported: 2, invalid: 1, used: [1, 2, 3, 4] });
+test('citation check flags missing sources, invented figures and unrelated papers', () => {
+  const paper = { title: 'Remote work and productivity', year: 2024, abstract: 'In a trial of 1,612 employees, hybrid working had no effect on performance ratings and cut resignations by 33%.' };
+  const status = (text, cited = [paper]) => research.checkPoint(text, cited).status;
+  assert.equal(status('Hybrid working cut resignations by 33% among 1,612 employees, with no effect on performance ratings.'), 'ok');
+  assert.equal(status('Hybrid working cut resignations by 47% in the trial of employees.'), 'check');
+  assert.equal(status('Spaced practice strengthens hippocampal memory consolidation during overnight sleep.'), 'check');
+  assert.equal(status('Hybrid working cut resignations.', []), 'unsourced');
 });
 
 test('trimEcho removes a repeated question and nothing else', () => {
@@ -227,4 +231,82 @@ test('research prompt holds no sample findings that a model could repeat as fact
   const instructions = prompt.split('End of papers.')[1];
   assert.match(instructions, /Question: Does it work\?/);
   assert.doesNotMatch(instructions, /\[\d+\]/);
+});
+
+test('papers are numbered, and long abstracts are shortened from the middle to fit', () => {
+  const abstract = `START ${'filler words here '.repeat(100)} END`;
+  const papers = Array.from({ length: 14 }, (_, index) => ({ title: `Paper ${index + 1}`, year: 2024, abstract }));
+  const prompt = research.buildFollowUp('Does it last?', papers, 12000);
+  assert.ok(prompt.length <= 12000);
+  assert.match(prompt, /\[14\] Paper 14/);
+  assert.equal(prompt.match(/START/g).length, 14);
+  assert.equal(prompt.match(/ END/g).length, 14);
+  assert.ok(research.buildPrompt('Does it last?', papers, 12000).length <= 12000);
+});
+
+test('tidy strips leftover template brackets, also while a sentence is still arriving', () => {
+  assert.equal(research.tidy('<Results are mixed.> [1]\n\n- <One trial found gains> [2]\n- p < 0.05 [3]'), 'Results are mixed. [1]\n\n- One trial found gains [2]\n- p < 0.05 [3]');
+  assert.equal(research.tidy('<Results are'), 'Results are');
+});
+
+test('a named thing missing from the linked abstract is flagged, and initials of a written-out name are not', () => {
+  const paper = { title: 'Spacing for physicians', year: 2024, abstract: 'Spaced repetition improved long-term retention among physicians in a randomized controlled trial of medical knowledge.' };
+  assert.match(research.checkPoint('Spaced repetition improves long-term retention of skills like CPR.', [paper]).reason, /not mention CPR/);
+  assert.equal(research.checkPoint('An RCT found spaced repetition improved long-term retention among physicians.', [paper]).status, 'ok');
+});
+
+test('a follow-up search leads with the new question and keeps the topic', () => {
+  assert.equal(research.followUpQuery('Does it work for learning practical skills like CPR?', 'Does spaced repetition improve long-term memory?').includes('cpr spaced repetition'), true);
+});
+
+test('short forms count as mentioned when the paper writes them out', () => {
+  const paper = (abstract) => [{ title: 'Training', abstract }];
+  assert.deepEqual(research.missingNames('Does it help with CPR?', paper('Retention of cardiopulmonary resuscitation skills.')), []);
+  assert.deepEqual(research.missingNames('Does an MRI help?', paper('We used magnetic resonance imaging.')), []);
+  assert.deepEqual(research.missingNames('Does it help with CPR?', paper('Compared results across classes.')), ['CPR']);
+  assert.match(research.buildFollowUp('Does it help with CPR?', paper('Vocabulary study.')), /none of the papers mention CPR/);
+  assert.doesNotMatch(research.buildFollowUp('Does it help with CPR?', paper('CPR training study.')), /none of the papers mention/);
+});
+
+test('long conversations keep the newest and the cited papers, with their numbers unchanged', () => {
+  const papers = Array.from({ length: 24 }, (_, index) => ({ title: `Paper ${index + 1}`, year: 2024, abstract: 'Text.' }));
+  const kept = research.relevantSources(papers, ['Found gains [2]. Also seen elsewhere [3, 4].']);
+  assert.equal(kept.length, 24);
+  assert.equal(kept.filter(Boolean).length, 15);
+  assert.ok(kept[1] && kept[2] && kept[3] && kept[23] && !kept[0]);
+  assert.match(research.buildFollowUp('And now?', kept), /\[24\] Paper 24/);
+  assert.doesNotMatch(research.buildFollowUp('And now?', kept), /\[1\] /);
+});
+
+test('when meaning search is busy, a follow-up still searches for the new part within the topic', () => {
+  const [, keyword] = research.buildUrls('What about shift workers like EMTs and nurses?', { topic: 'Does exercise improve sleep quality?' }).map((url) => new URL(url).searchParams.get('filter'));
+  assert.match(keyword, /title_and_abstract\.search:\(shift OR workers OR emts OR nurses\) AND exercise AND sleep$/);
+  assert.deepEqual(research.missingNames('What about EMTs?', [{ title: 'Nurses', abstract: 'Text.' }]), ['EMT']);
+});
+
+test('trial registrations and datasets are not treated as papers', () => {
+  const work = (title, extra) => ({ title, doi: `https://doi.org/10.1/${title.length}`, type: 'article', abstract_inverted_index: { ['word '.repeat(40)]: [0] }, ...extra });
+  const picked = research.pickSources([work('A real trial'), work('Registered only', { doi: 'https://doi.org/10.31525/ct1-nct04105218' }), work('Survey data', { type: 'dataset' })]);
+  assert.deepEqual(picked.map(({ title }) => title), ['A real trial']);
+});
+
+test('findings run together in one bullet are split', () => {
+  assert.equal(research.tidy('- Trial one found gains [1]. A review agreed [2, 3]. Another did not [4].'), '- Trial one found gains [1].\n- A review agreed [2, 3].\n- Another did not [4].');
+  assert.equal(research.tidy('Gains were seen [1]. They lasted [2].'), 'Gains were seen [1]. They lasted [2].');
+});
+
+test('a follow-up with new papers sends the gist of the earlier answer and lists the new papers first', () => {
+  const papers = Array.from({ length: 6 }, (_, index) => ({ title: `Paper ${index + 1}`, year: 2024, abstract: 'Text.' }));
+  const prompt = research.buildFollowUp('What about nurses?', papers, 9000, { ask: 'Does it work?', reply: 'Yes, mostly [1].\n\n- A long finding [2].' });
+  assert.ok(prompt.indexOf('[6] Paper 6') < prompt.indexOf('[1] Paper 1'));
+  assert.match(prompt, /Already answered: Yes, mostly/);
+  assert.doesNotMatch(prompt, /A long finding/);
+});
+
+test('saying that the papers leave something out is not flagged, but a claim about it is', () => {
+  const paper = { title: 'Napping in crews', year: 2018, abstract: 'Scheduled napping reduced sleepiness in emergency medical services personnel during shifts.' };
+  assert.equal(research.checkPoint('These papers do not mention EMT by name.', []).status, 'ok');
+  assert.equal(research.checkPoint('However, these studies do not address EMTs, though napping reduced sleepiness.', [paper]).status, 'ok');
+  assert.equal(research.checkPoint('Napping reduced sleepiness in EMTs during shifts.', [paper]).status, 'check');
+  assert.equal(research.checkPoint('Napping helps.', []).status, 'unsourced');
 });
