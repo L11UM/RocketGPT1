@@ -31,6 +31,7 @@
   function toSource(work) {
     const authors = (work.authorships || []).map((entry) => entry.author?.display_name).filter(Boolean);
     return {
+      id: String(work.id || '').split('/').pop(),
       title: plain(work.title),
       year: work.publication_year || null,
       authors: authors.length > 2 ? `${authors[0]} et al.` : authors.join(' and '),
@@ -132,6 +133,91 @@
     }
     if (!sources.length && failure) throw failure;
     return sources;
+  }
+
+  /* Loads papers again by their index numbers, in order. Used by shared answers, so nobody can slip in a made-up paper. */
+  async function loadSources(ids, signal) {
+    const wanted = ids.filter((id) => /^W\d{1,12}$/.test(id)).slice(0, 40);
+    if (!wanted.length) return [];
+    const query = new URLSearchParams({ filter: `ids.openalex:${wanted.join('|')}`, 'per-page': '50', select: fields });
+    const response = await fetch(`${endpoint}?${query}`, { signal });
+    if (!response.ok) throw new Error(`The paper index is unavailable right now (HTTP ${response.status}).`);
+    const found = new Map(((await response.json()).results || []).map(toSource).map((source) => [source.id, source]));
+    return ids.map((id) => found.get(id) || {
+      id, title: 'This paper is no longer in the index', year: null, authors: '', venue: '', type: '', citations: 0, url: 'https://openalex.org/', freeUrl: '', abstract: ''
+    });
+  }
+
+  /* ---------- Checking claims ---------- */
+
+  const sentencesIn = (text) => (text.replace(/\s+/g, ' ').match(/[^.!?]+(?:[.!?](?=\d)[^.!?]*)*(?:[.!?]+["”’)]*|$)/g) || []).map((part) => part.trim()).filter(Boolean);
+
+  /* Picks the statements in a text that a study could settle, keeping their order. */
+  function pickClaims(text, limit = 4) {
+    const lines = text.split(/\n+/).map((line) => line.replace(/^\s*(?:[-*•>#]+|\d+[.)])\s*/, '').replace(/[*_`]+/g, '').replace(/\[\d[\d,\s]*\]|https?:\/\/\S+/g, '').trim());
+    const sentences = [...new Set(lines.flatMap(sentencesIn))].filter((sentence) => sentence.length <= 400);
+    if (sentences.length <= 1) return sentences.length ? sentences : text.trim() ? [clip(text.trim(), 400)] : [];
+    const score = (sentence) => {
+      const words = sentence.split(/\s+/).length;
+      if (words < 4 || /\?$/.test(sentence)) return 0;
+      return 1
+        + (/\b(caus|increas|decreas|reduc|improv|prevent|lead|linked|associat|boost|lower|rais|cure|treat|help|harm|kill|protect|affect|damag|makes?|more|less|better|worse|than|faster|doubl)/i.test(sentence) ? 2 : 0)
+        + (/\d/.test(sentence) ? 1 : 0)
+        + (/\b(stud(y|ies)|research|trial|scientists|evidence|percent)\b|%/i.test(sentence) ? 1 : 0)
+        - (/\b(I|my|we|our|you should|let me|here'?s|thanks|follow|subscribe|in conclusion|overall)\b/i.test(sentence) ? 1.5 : 0);
+    };
+    return sentences.map((sentence, index) => ({ sentence, index, value: score(sentence) })).filter(({ value }) => value > 0)
+      .sort((a, b) => b.value - a.value || a.index - b.index).slice(0, limit).sort((a, b) => a.index - b.index).map(({ sentence }) => sentence);
+  }
+
+  const verdicts = ['Supported', 'Mixed', 'Contradicted', 'Not enough evidence'];
+
+  function buildCheck(claims, sources, room = Infinity) {
+    const list = claims.map(({ text, papers }, index) => `${index + 1}. ${text}\n   Papers found for it: ${papers.length ? papers.map((number) => `[${number}]`).join(' ') : 'none'}`).join('\n');
+    return `Papers:
+${listPapers(sources, room - list.length - 1500)}
+
+End of papers.
+
+Check each claim below against these abstracts only. The claims may be wrong. Do not use what you already believe.
+
+Claims:
+${list}
+
+Rules:
+- Supported: the abstracts back the whole claim, including its size and who it applies to.
+- Mixed: papers disagree, or they back only part of the claim or a weaker version of it.
+- Contradicted: the abstracts found the opposite.
+- Not enough evidence: the abstracts do not test the claim. Choose this whenever you are unsure.
+- Say what the papers found and in whom, in plain words, and end with the paper numbers in square brackets.
+
+Answer with exactly one numbered line per claim, in this shape:
+
+1. <Supported, Mixed, Contradicted or Not enough evidence>: <what the papers found, in one or two sentences> [n]`;
+  }
+
+  /* Turns the model's lines into the final layout. A verdict that names no paper does not count. */
+  function readVerdicts(claims, reply) {
+    const found = new Map();
+    let current = 0;
+    reply.split('\n').forEach((line) => {
+      const start = line.match(/^\W*(\d{1,2})[.):]\s*\W{0,3}(supported|mixed(?: evidence)?|contradicted|not supported|not enough evidence)\W{0,4}\s*(.*)$/i);
+      if (start) {
+        current = Number(start[1]);
+        found.set(current, { verdict: start[2].toLowerCase(), text: start[3].trim() });
+      } else if (current && line.trim() && !/^#/.test(line)) {
+        found.get(current).text += ` ${line.trim()}`;
+      }
+    });
+    if (!found.size) return null;
+    return claims.map(({ text }, index) => {
+      const entry = found.get(index + 1);
+      const cited = /\[\d[\d,\s]*\]/.test(entry?.text || '');
+      const named = !entry ? '' : /^mixed/.test(entry.verdict) ? 'Mixed' : entry.verdict === 'supported' ? 'Supported' : entry.verdict === 'contradicted' ? 'Contradicted' : '';
+      const verdict = named && cited ? named : 'Not enough evidence';
+      const why = entry?.text || 'These papers did not settle it.';
+      return `## ${text.replace(/\s+/g, ' ')}\n\n**${verdict}.** ${why}`;
+    }).join('\n\n');
   }
 
   // Shortens text from the middle, because the aim is usually at the start and the finding at the end.
@@ -278,5 +364,5 @@ Fill in this shape, keeping the line breaks. Replace everything in angle bracket
     return rest.length && bare(first) === bare(question) ? rest.join('\n').trim() : answer;
   }
 
-  return { tidy, trimEcho, buildPrompt, buildFollowUp, clip, followUpQuery, missingNames, relevantSources, buildUrls, checkPoint, listPapers, findSources, formatReferences, keywords, pickSources, readAbstract };
+  return { loadSources, pickClaims, buildCheck, readVerdicts, verdicts, sentencesIn, tidy, trimEcho, buildPrompt, buildFollowUp, clip, followUpQuery, missingNames, relevantSources, buildUrls, checkPoint, listPapers, findSources, formatReferences, keywords, pickSources, readAbstract };
 });
