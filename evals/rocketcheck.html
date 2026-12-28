@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8" />
+<title>RocketCheck on real papers</title>
+<meta name="robots" content="noindex" />
+<style>body { font: 14px/1.5 system-ui; margin: 20px; } pre { white-space: pre-wrap; }</style>
+<p id="state">Starting…</p>
+<pre id="results"></pre>
+<script src="../rocket-research.js"></script>
+<script>
+/* Finds the papers the claim check would use for every test claim, and lets RocketCheck judge them alone, as it does when the AI service is down. */
+const base = document.createElement('base');
+base.href = '../';
+document.head.append(base);
+</script>
+<script src="rocketcheck.js"></script>
+<script>
+(async () => {
+  const [state, results] = ['state', 'results'].map((id) => document.getElementById(id));
+  const totals = { right: 0, unsure: 0, wrong: 0, papers: { true: [0, 0, 0], false: [0, 0, 0] } };
+  const count = Number(new URLSearchParams(location.search).get('papers')) || 3;
+  for (const file of ['claims.json', 'claims-2.json', 'claims-3.json']) {
+    const claims = await (await fetch(`evals/${file}`)).json();
+    for (const { text, expect } of claims) {
+      let sources = [];
+      try { sources = (await RocketResearch.findSources(text, {})).slice(0, count); } catch (error) { results.textContent += `${text} | ${error.message}\n`; continue; }
+      const [{ papers }] = await RocketCheck.check([{ claim: text, papers: sources.map(({ abstract }) => abstract) }]);
+      const [backs, disputes] = ['supports', 'refutes'].map((side) => papers.filter((paper) => paper === side).length);
+      const verdict = backs && disputes ? 'Mixed' : backs ? 'Supported' : disputes ? 'Contradicted' : 'Not enough evidence';
+      const mark = verdict === expect ? 'right' : backs && disputes || !backs && !disputes ? 'unsure' : 'wrong';
+      totals[mark] += 1;
+      papers.forEach((paper) => { totals.papers[expect === 'Supported'][['supports', 'refutes', 'unclear'].indexOf(paper)] += 1; });
+      if (mark === 'wrong') results.textContent += `WRONG ${text} said ${verdict}, ${papers.join(' ')}\n`;
+      state.textContent = `${file} ${totals.right + totals.unsure + totals.wrong} done`;
+      await new Promise((done) => { setTimeout(done, 700); });
+    }
+  }
+  state.textContent = `FINISHED ${JSON.stringify(totals)}`;
+})();
+</script>
+</html>

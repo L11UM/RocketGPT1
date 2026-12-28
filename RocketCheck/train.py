@@ -2,13 +2,14 @@
 
 RocketCheck 1:    python train.py --base minilm --health healthver/data --general vitaminc --out rocketcheck-1.pt
 RocketCheck 1.1:  python train.py --base minilm --health healthver/data --general vitaminc --trials evidence-inference/annotations \\
-                  --start rocketcheck-1.pt --rounds 2 --rate 4e-5 --general-examples 30000 --out rocketcheck-1.1.pt
+                  --start rocketcheck-1.pt --rounds 2 --rate 4e-5 --general-examples 30000 --out rocketcheck-1.1-trained.pt
 """
 import argparse, math, random, time
 import numpy as np, torch, torch.nn.functional as F
 from sklearn.metrics import f1_score
 from data import Encoder, general, health
 from findings import trials
+from phrasing import written
 from model import Checker, load_base
 
 
@@ -50,7 +51,7 @@ if __name__ == '__main__':
     args.add_argument('--base', required=True); args.add_argument('--health', required=True); args.add_argument('--general', required=True)
     args.add_argument('--out', default='rocketcheck-1.pt'); args.add_argument('--general-examples', type=int, default=90000)
     args.add_argument('--rounds', type=int, default=4); args.add_argument('--rate', type=float, default=7e-5); args.add_argument('--seed', type=int, default=1)
-    args.add_argument('--trials', help='Evidence Inference annotations folder'); args.add_argument('--start', help='a RocketCheck checkpoint to carry on from')
+    args.add_argument('--trials', help='Evidence Inference annotations folder'); args.add_argument('--written', type=int, default=0, help='how many of our own example sentences to add'); args.add_argument('--start', help='a RocketCheck checkpoint to carry on from')
     o = args.parse_args()
     random.seed(o.seed); np.random.seed(o.seed); torch.manual_seed(o.seed)
     encode = Encoder(o.base)
@@ -69,6 +70,10 @@ if __name__ == '__main__':
         trial_rows = [(*encode(c, e), y) for c, e, y in trials(o.trials, 'train', o.seed)]; random.shuffle(trial_rows)
         held = trials(o.trials, 'dev'); random.Random(0).shuffle(held)
         tests['trials'] = [(*encode(c, e), y) for c, e, y in held[:2500]]
+
+    if o.written:
+        trial_rows += [(*encode(c, e), y) for c, e, y in written('train', o.written, o.seed)]; random.shuffle(trial_rows)
+        tests['written'] = [(*encode(c, e), y) for c, e, y in written('dev', 1500)]
 
     model = Checker()
     if o.start: model.load_state_dict(torch.load(o.start))

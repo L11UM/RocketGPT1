@@ -350,6 +350,7 @@ test('RocketCheck reads the passages closest to the claim and only decides when 
   assert.equal(decide([[0.95, 0.02, 0.03], [0.1, 0.1, 0.8]]), 'supports');
   assert.equal(decide([[0.03, 0.95, 0.02]]), 'refutes');
   assert.equal(decide([[0.34, 0.33, 0.33]]), 'unclear');
+  assert.equal(decide([[0.4, 0.5, 0.1]]), 'unclear', 'disputes must be clearly ahead');
   assert.equal(decide([]), 'unclear');
 });
 

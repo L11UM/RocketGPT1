@@ -1,6 +1,6 @@
 /* Runs RocketCheck away from the page, so reading papers never freezes it. Nothing is sent anywhere. */
 import * as ort from './assets/ort/ort.wasm.min.mjs';
-import { createTokenizer, decide, passages } from './rocketcheck-core.mjs';
+import { createTokenizer, decide, passages } from './rocketcheck-core.mjs?v=20261228b';
 
 const base = new URL('./', import.meta.url);
 ort.env.wasm.wasmPaths = new URL('assets/ort/', base).href;
@@ -27,7 +27,7 @@ async function download(url, onProgress) {
 async function load() {
   const [vocabulary, model] = await Promise.all([
     fetch(new URL('assets/rocketcheck/vocab.txt', base)).then((response) => response.text()),
-    download(new URL('assets/rocketcheck/rocketcheck-1.onnx', base), (progress) => postMessage({ type: 'download', progress }))
+    download(new URL('assets/rocketcheck/rocketcheck-1.1.onnx', base), (progress) => postMessage({ type: 'download', progress }))
   ]);
   return { tokenizer: createTokenizer(vocabulary), session: await ort.InferenceSession.create(model) };
 }

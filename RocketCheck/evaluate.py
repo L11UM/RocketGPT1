@@ -1,6 +1,6 @@
 """Scores RocketCheck, either the checkpoint (.pt) or the 8-bit file the site uses (.onnx).
 
-python evaluate.py assets/rocketcheck/rocketcheck-1.onnx --base minilm --health healthver/data --general vitaminc [--wice wice] [--test]
+python evaluate.py assets/rocketcheck/rocketcheck-1.1.onnx --base minilm --health healthver/data --general vitaminc [--studies pubmedqa] [--wice wice] [--test]
 
 The two thresholds are chosen on validation data only. --test then scores the held-out data with them.
 """
@@ -8,6 +8,9 @@ import argparse, json, random, re
 import numpy as np
 from sklearn.metrics import accuracy_score, balanced_accuracy_score, confusion_matrix, f1_score
 from data import Encoder, general, health, health_abstracts
+from findings import abstracts, passages
+
+LEAD = 0.2  # How far "disputes" must be ahead of "supports". RocketCheck 1 used 0.
 
 
 def load(path):
@@ -28,9 +31,9 @@ def load(path):
     return run
 
 
-def decide(scores, supports, refutes):
+def decide(scores, supports, refutes, lead=LEAD):
     s, r = scores[:, 0].max(), scores[:, 1].max()
-    return 0 if s >= supports and s >= r else 1 if r >= refutes else 2
+    return 0 if s >= supports and s >= r else 1 if r >= refutes and r - s >= lead else 2
 
 
 def report(truth, guess):
@@ -47,7 +50,7 @@ def report(truth, guess):
 if __name__ == '__main__':
     args = argparse.ArgumentParser(); args.add_argument('model')
     args.add_argument('--base', required=True); args.add_argument('--health', required=True); args.add_argument('--general', required=True)
-    args.add_argument('--wice'); args.add_argument('--test', action='store_true')
+    args.add_argument('--wice'); args.add_argument('--studies', help='PubMedQA folder'); args.add_argument('--test', action='store_true')
     o = args.parse_args(); encode, run = Encoder(o.base), load(o.model)
 
     def grouped(groups):
@@ -73,6 +76,10 @@ if __name__ == '__main__':
         print('TEST, health passages', judge([(c, [e], y) for c, e, y, _ in health(o.health, 'test')]))
         print('TEST, health papers', judge(health_abstracts(o.health, 'test')))
         print('TEST, general facts', judge(facts('test', 3000)))
+    if o.studies:
+        for name, rows in zip(('validation, whole abstracts', 'TEST, whole abstracts (PubMedQA)'), abstracts(o.studies)):
+            if o.test or name.startswith('validation'):
+                print(name, judge([(claim, passages(claim, text), label) for claim, text, label in rows if passages(claim, text)]))
     if o.test and o.wice:
         with open(f'{o.wice}/code_and_resources/entailment_inputs/oracle_chunks/subclaim/test.jsonl', encoding='utf-8') as lines: rows = [json.loads(line) for line in lines]
         random.Random(0).shuffle(rows)
