@@ -255,7 +255,15 @@ test('a named thing missing from the linked abstract is flagged, and initials of
   assert.equal(research.checkPoint('An RCT found spaced repetition improved long-term retention among physicians.', [paper]).status, 'ok');
 });
 
-test('follow-up papers about the new part of the question come first', () => {
-  const papers = [{ title: 'Spacing and vocabulary', abstract: 'Memory for words.' }, { title: 'Spaced CPR training', abstract: 'Nurses kept their skills.' }];
-  assert.equal(research.rankFor('Does it work for skills like CPR?', 'Does spaced repetition improve memory?', papers)[0].title, 'Spaced CPR training');
+test('a follow-up search leads with the new question and keeps the topic', () => {
+  assert.equal(research.followUpQuery('Does it work for learning practical skills like CPR?', 'Does spaced repetition improve long-term memory?').includes('cpr spaced repetition'), true);
+});
+
+test('short forms count as mentioned when the paper writes them out', () => {
+  const paper = (abstract) => [{ title: 'Training', abstract }];
+  assert.deepEqual(research.missingNames('Does it help with CPR?', paper('Retention of cardiopulmonary resuscitation skills.')), []);
+  assert.deepEqual(research.missingNames('Does an MRI help?', paper('We used magnetic resonance imaging.')), []);
+  assert.deepEqual(research.missingNames('Does it help with CPR?', paper('Compared results across classes.')), ['CPR']);
+  assert.match(research.buildFollowUp('Does it help with CPR?', paper('Vocabulary study.')), /none of the papers mention CPR/);
+  assert.doesNotMatch(research.buildFollowUp('Does it help with CPR?', paper('CPR training study.')), /none of the papers mention/);
 });

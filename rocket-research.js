@@ -56,6 +56,28 @@
     ];
   }
 
+  // Key terms work better than a sentence here: the new question leads, and two words of the topic keep it on track.
+  function followUpQuery(ask, topic) {
+    return [...new Set([...keywords(ask), ...keywords(topic).slice(0, 2)])].join(' ');
+  }
+
+  /* Finds short forms, such as CPR, that the papers neither use nor write out in full. */
+  function missingNames(text, sources) {
+    const evidence = sources.map((source) => `${source.title} ${source.abstract}`).join('\n').toLowerCase();
+    return [...new Set(text.match(/\b[A-Z]{3,6}\b/g) || [])].filter((name) => {
+      const [first, ...rest] = name.toLowerCase();
+      const last = rest.pop();
+      const middle = rest.map((letter) => `(?:[a-z]*[\\s,-]+|[a-z]{4,})${letter}`).join('');
+      return !evidence.includes(name.toLowerCase()) && !new RegExp(`\\b${first}${middle}[a-z]*[\\s,-]+${last}[a-z]{2,}`).test(evidence);
+    });
+  }
+
+  // Small models skip a general warning, so the gap is found here and stated outright.
+  function namesNote(question, sources) {
+    const names = missingNames(question, sources).join(' or ');
+    return names ? `\n\nImportant: none of the papers mention ${names}. Your first sentence must be: "None of these papers studied ${names}." Do not say that anything works for ${names}.` : '';
+  }
+
   function pickSources(works) {
     const seen = new Set();
     return works.map(toSource).filter((source) => {
@@ -112,7 +134,7 @@
   }
 
   function buildPrompt(question, sources, room = Infinity) {
-    const papers = listPapers(sources, room - 1500);
+    const papers = listPapers(sources, room - question.length - 1500);
     // The papers come first: small models follow instructions best when they are the last thing they read.
     return `Papers:
 ${papers}
@@ -143,12 +165,12 @@ Fill in this shape, keeping both headings and the line breaks. Replace everythin
 ## Where the evidence is weak
 
 - <a gap, limit or disagreement stated in the abstracts, in one sentence> [n]
-- <another limit> [n]`;
+- <another limit> [n]${namesNote(question, sources)}`;
   }
 
   function buildFollowUp(request, sources, room = Infinity) {
     return `Papers:
-${listPapers(sources, room - request.length - 750)}
+${listPapers(sources, room - request.length - 1000)}
 
 End of papers.
 
@@ -157,16 +179,7 @@ Follow-up: ${request}
 Answer this follow-up directly, using only the papers above. End every sentence with the number of its paper in square brackets, in the form [n], and never use more than three numbers together. 
 
 If no paper above studied exactly what is asked, begin with "None of these papers studied" and name what is missing. Do not claim the answer anyway. Then say what the closest papers did find, and in whom or what.
-Otherwise give the answer first, then the two to four findings that support it.`;
-  }
-
-  /* Orders papers by how many of the new question's own words they contain, so a follow-up finds what is new in it. */
-  function rankFor(ask, topic, papers) {
-    const old = new Set(keywords(topic).map((word) => word.slice(0, 6)));
-    const fresh = keywords(ask).map((word) => word.slice(0, 6)).filter((word) => !old.has(word));
-    const score = ({ title, abstract }) => fresh.filter((word) => ` ${title} ${abstract}`.toLowerCase().includes(` ${word}`)).length;
-    return papers.map((paper, index) => ({ paper, index, score: score(paper) }))
-      .sort((a, b) => b.score - a.score || a.index - b.index).map(({ paper }) => paper);
+Otherwise give the answer first, then the two to four findings that support it.${namesNote(request, sources)}`;
   }
 
   const root = (word) => word.toLowerCase().slice(0, 6);
@@ -184,11 +197,10 @@ Otherwise give the answer first, then the two to four findings that support it.`
     if (missing.length) {
       return { status: 'check', reason: `${missing.join(', ')} ${missing.length > 1 ? 'are' : 'is'} not in the linked abstract${cited.length > 1 ? 's' : ''}.` };
     }
-    // A named thing, such as CPR, has to be in the abstract, either written out or as its initials.
-    const initials = (evidence.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []).map((word) => word[0]).join('');
-    const unnamed = [...new Set(text.match(/\b[A-Z]{3,6}\b/g) || [])].filter((name) =>
-      !evidence.toLowerCase().includes(name.toLowerCase()) && !initials.includes(name.toLowerCase()));
-    if (unnamed.length) return { status: 'check', reason: `The linked abstract${cited.length > 1 ? 's do' : ' does'} not mention ${unnamed.join(' or ')}.` };
+    const unnamed = missingNames(text, cited);
+    if (unnamed.length && !/^None of these papers studied/i.test(text.trim())) {
+      return { status: 'check', reason: `The linked abstract${cited.length > 1 ? 's do' : ' does'} not mention ${unnamed.join(' or ')}.` };
+    }
     const words = [...new Set((text.match(/\p{L}{5,}/gu) || []).filter((word) => !stopwords.has(word.toLowerCase())).map(root))];
     const vocabulary = new Set((evidence.match(/\p{L}{4,}/gu) || []).map(root));
     const shared = words.filter((word) => vocabulary.has(word)).length;
@@ -214,5 +226,5 @@ Otherwise give the answer first, then the two to four findings that support it.`
     return rest.length && bare(first) === bare(question) ? rest.join('\n').trim() : answer;
   }
 
-  return { tidy, trimEcho, buildPrompt, buildFollowUp, clip, rankFor, buildUrls, checkPoint, listPapers, findSources, formatReferences, keywords, pickSources, readAbstract };
+  return { tidy, trimEcho, buildPrompt, buildFollowUp, clip, followUpQuery, missingNames, buildUrls, checkPoint, listPapers, findSources, formatReferences, keywords, pickSources, readAbstract };
 });

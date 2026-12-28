@@ -692,8 +692,8 @@ Use only the document. If it does not contain the answer, say so. When answering
     ui.workingText.textContent = 'Looking for more papers…';
     try {
       const known = new Set(target.sources.map((source) => source.url));
-      const found = await RocketResearch.findSources(`${ask} ${RocketResearch.keywords(target.label).join(' ')}`, target.options, signal);
-      return RocketResearch.rankFor(ask, target.label, found.filter((source) => !known.has(source.url))).slice(0, 4);
+      const found = await RocketResearch.findSources(RocketResearch.followUpQuery(ask, target.label), target.options, signal);
+      return found.filter((source) => !known.has(source.url)).slice(0, 5);
     } catch (error) {
       if (error.name === 'AbortError') throw error;
       return []; // The papers already found can still answer the follow-up.
