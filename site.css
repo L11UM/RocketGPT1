@@ -44,11 +44,6 @@ html[data-theme="dark"] {
   --shadow: 0 10px 34px rgba(0, 0, 0, .35);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-  ::view-transition-group(root) { animation-duration: .16s; }
-}
-
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { display: flex; min-width: 320px; min-height: 100vh; min-height: 100dvh; flex-direction: column; margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--font); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
