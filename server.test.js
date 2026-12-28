@@ -310,3 +310,67 @@ test('saying that the papers leave something out is not flagged, but a claim abo
   assert.equal(research.checkPoint('Napping reduced sleepiness in EMTs during shifts.', [paper]).status, 'check');
   assert.equal(research.checkPoint('Napping helps.', []).status, 'unsourced');
 });
+
+test('claim check picks statements a study could test', () => {
+  const picked = research.pickClaims('Hi all! Remote work increases productivity by 13%. Do you agree? Meetings cause burnout in most teams.');
+  assert.deepEqual(picked, ['Remote work increases productivity by 13%.', 'Meetings cause burnout in most teams.']);
+  assert.equal(research.pickClaims(Array.from({ length: 9 }, (_, i) => `Habit number ${i} improves sleep in most adults.`).join(' ')).length, 4);
+});
+
+test('claim check never reports support without a cited paper', () => {
+  const reply = research.readVerdicts(['A works.', 'B works.', 'C works.', 'D works.'].map((text) => ({ text })),
+    '1. Supported: a trial found this [1]\n2. Supported: everyone knows this\n3. Not supported: papers disagree [2]\n4. Contradicted: a review found the opposite [2]');
+  const verdicts = [...reply.matchAll(/\*\*([^*.]+)\.\*\*/g)].map((match) => match[1]);
+  assert.deepEqual(verdicts, ['Supported', 'Not enough evidence', 'Not enough evidence', 'Contradicted']);
+});
+
+test('RocketCheck splits text into the model\'s words and keeps within its limit', async () => {
+  const { createTokenizer, maxTokens } = await import('./rocketcheck-core.mjs');
+  const tokenizer = createTokenizer(await fs.readFile(path.join(__dirname, 'assets/rocketcheck/vocab.txt'), 'utf8'));
+  const { ids, types } = tokenizer.pair('Exercise improves sleep.', 'Sleep improves.');
+  assert.deepEqual([ids[0], ids.filter((id) => id === 102).length, types.at(-1)], [101, 2, 1]);
+  assert.deepEqual(tokenizer.encode('Café'), tokenizer.encode('cafe'));
+  assert.equal(tokenizer.pair('claim', 'word '.repeat(900)).ids.length, maxTokens);
+});
+
+test('RocketCheck reads the passages closest to the claim and only decides when it is sure', async () => {
+  const { decide, passages } = await import('./rocketcheck-core.mjs');
+  const abstract = 'We recruited adults in two cities. Everyone answered a survey about food. Coffee drinkers reported better memory scores. The survey ran online. Funding came from a university grant.';
+  assert.match(passages('Coffee improves memory.', abstract)[0], /Coffee drinkers/);
+  assert.deepEqual(passages('Coffee improves memory.', ''), []);
+  assert.equal(decide([[0.95, 0.02, 0.03], [0.1, 0.1, 0.8]]), 'supports');
+  assert.equal(decide([[0.03, 0.95, 0.02]]), 'refutes');
+  assert.equal(decide([[0.34, 0.33, 0.33]]), 'unclear');
+  assert.equal(decide([]), 'unclear');
+});
+
+test('the training kit is not served', () => {
+  assert.equal(resolvePublicFile('/RocketCheck/train.py'), null);
+});
+
+test('Rocket Mini asks the way it was trained to be asked', async () => {
+  const mini = await import('./rocket-mini-core.mjs');
+  const python = await fs.readFile(path.join(__dirname, 'MakingGPT/rocket_mini/mini.py'), 'utf8');
+  const trained = [...python.match(/SYSTEM = \(([\s\S]*?)\)\n/)[1].matchAll(/'([^']*)'/g)].map((match) => match[1]).join('');
+  assert.equal(mini.system, trained);
+  assert.equal(mini.withSources('When?', ['One.', 'Two.']), 'Sources:\n[1] One.\n\n[2] Two.\n\nQuestion: When?');
+});
+
+test('Rocket Mini picks the passages that match a question', async () => {
+  const { choose, split } = await import('./rocket-mini-core.mjs');
+  const text = `${Array.from({ length: 60 }, (_, i) => `Bed ${i} grows carrots and is watered on day ${i}.`).join(' ')} The greenhouse key is kept under the blue pot. ${Array.from({ length: 80 }, (_, i) => `Path ${i} is swept weekly.`).join(' ')}`;
+  const passages = split(text);
+  assert.ok(passages.length > 4 && passages.every((passage) => passage.split(' ').length <= 180));
+  assert.equal(passages.join(' ').replace(/\s+/g, ' '), text);
+  assert.ok(choose('Where is the greenhouse key?', passages).some((passage) => passage.includes('blue pot')));
+  assert.equal(choose('Summarize this', passages)[0], passages[0]);
+});
+
+test('Rocket Mini keeps recent turns and drops old ones that do not fit', async () => {
+  const { messagesFor } = await import('./rocket-mini-core.mjs');
+  const turns = [{ ask: 'old', reply: 'x'.repeat(9000) }, { ask: 'recent', reply: 'y', passages: ['kept out of history'] }, { ask: 'new', passages: ['p'], reply: '' }];
+  const messages = messagesFor(turns, 5000);
+  assert.deepEqual(messages.map(({ role }) => role), ['system', 'user', 'assistant', 'user']);
+  assert.equal(messages[1].content, 'recent');
+  assert.match(messages[3].content, /Sources:\n\[1\] p\n\nQuestion: new$/);
+});

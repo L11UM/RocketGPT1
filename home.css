@@ -30,7 +30,7 @@
 .sample .cite { display: inline-block; min-width: 19px; padding: 0 5px; border-radius: 5px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; line-height: 19px; text-align: center; }
 .sample .sample-note { color: var(--muted); font-size: 13px; }
 
-.uses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px; margin-top: 34px; }
+.uses { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; margin-top: 34px; }
 .uses article { padding-top: 18px; border-top: 2px solid var(--accent); }
 .uses h3, .starters h3 { font-size: 20px; }
 .uses p { margin-top: 9px; color: var(--muted); }
@@ -67,17 +67,19 @@
 .faq details[open] summary::after { transform: translateY(2px) rotate(225deg); }
 .faq details p { max-width: 62ch; padding-bottom: 20px; }
 
+@media (min-width: 561px) and (max-width: 1080px) { .uses { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 900px) {
   .hero-inner { grid-template-columns: 1fr; padding-block: 52px 60px; }
   .hero-rocket { position: absolute; right: -34px; bottom: 6px; width: 150px; opacity: .35; }
   .hero-inner > div { position: relative; z-index: 1; }
   .research, .about { grid-template-columns: 1fr; }
-  .uses, .starters, .more { grid-template-columns: 1fr; }
+  .starters, .more { grid-template-columns: 1fr; }
   .uses { gap: 28px; }
   .starters article + article { border-top: 1px solid var(--line); border-left: 0; }
   .daily { align-items: flex-start; flex-direction: column; }
 }
 @media (max-width: 560px) {
+  .uses { grid-template-columns: 1fr; }
   .hero-composer { align-items: stretch; flex-direction: column; }
   .hero-composer .button { width: 100%; }
 }

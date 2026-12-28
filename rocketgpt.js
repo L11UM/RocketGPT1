@@ -46,6 +46,14 @@
       starters: ['Does remote work make people more productive?', 'Why do language models make things up?', 'Does spaced repetition improve long-term memory?'],
       ideas: ['Explain it simply', 'How strong is this evidence?', 'What is still unknown?']
     },
+    check: {
+      name: 'Claim check',
+      help: 'Paste a claim, a post, or another AI’s answer. Rocket 2.0 checks it against published papers.',
+      placeholder: 'Paste what you want checked',
+      label: 'The claim or text to check',
+      starters: ['Cracking your knuckles causes arthritis.', 'Creatine increases strength in people who lift weights.', 'Sugar makes children hyperactive.'],
+      ideas: ['Explain it simply', 'How strong is this evidence?', 'What is still unknown?']
+    },
     code: {
       name: 'Code',
       help: 'Describe what to build, or paste code to fix, explain or improve.',
@@ -75,6 +83,8 @@
     'What is still unknown?': 'List the most important questions these papers leave open, using only gaps or limits stated in the abstracts. Use short bullets.',
     Continue: 'Your last reply was cut off. Continue exactly where it stopped, without repeating anything.'
   };
+
+  const usesPapers = (target) => target.tool === 'research' || target.tool === 'check';
 
   let mode = 'text';
   let run; // The request in progress: { controller }
@@ -196,6 +206,19 @@
       };
     }
 
+    if (mode === 'check') {
+      const claims = RocketResearch.pickClaims(request);
+      if (!request) return { missing: 'Paste a claim or some text to check.' };
+      if (!claims.length) return { missing: 'There is no checkable statement in that. Try one that a study could test.' };
+      const sentences = RocketResearch.sentencesIn(request).length;
+      return {
+        title: 'Claim check',
+        label: request,
+        claims,
+        note: sentences > claims.length ? `Rocket 2.0 checks up to four statements at a time. It picked the ${claims.length === 1 ? 'one' : claims.length} here that research could most likely settle.` : ''
+      };
+    }
+
     if (mode === 'code') {
       if (!request && !source) return { missing: 'Describe what you need, or paste some code.' };
       const fitted = RocketFiles.fit(source, documentLimit);
@@ -278,7 +301,7 @@ Use only the document. If it does not contain the answer, say so. When answering
    */
   function buildMessages(target, ask, prompt, added) {
     const { turns, sources } = target;
-    const research = target.tool === 'research';
+    const research = usesPapers(target);
     const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
     const messages = [{ role: 'system', content: `${research ? researchPrompt : systemPrompt}\nToday's date is ${today}.` }];
     const add = (role, content) => messages.push({ role, content });
@@ -286,8 +309,9 @@ Use only the document. If it does not contain the answer, say so. When answering
 
     if (research && added) {
       const earlier = turns[0];
-      const sourcesToSend = RocketResearch.relevantSources(sources, [earlier.reply.split('\n')[0]], added + 4);
-      add('user', RocketResearch.buildFollowUp(prompt, sourcesToSend, requestLimit - size(), earlier));
+      const gist = target.claims ? earlier.reply.replace(/^## (.*)\n+\*\*(.+?)\.\*\*.*$/gm, '$1: $2.').replace(/\n+/g, ' ') : earlier.reply.split('\n')[0];
+      const sourcesToSend = RocketResearch.relevantSources(sources, [gist], added + 4);
+      add('user', RocketResearch.buildFollowUp(prompt, sourcesToSend, requestLimit - size(), { ask: earlier.ask, reply: gist }));
       return messages;
     }
 
@@ -297,6 +321,10 @@ Use only the document. If it does not contain the answer, say so. When answering
         add('assistant', RocketResearch.clip(turn.reply, 2200));
       });
       const room = requestLimit - size();
+      if (target.claims && !turns.length) {
+        add('user', RocketResearch.buildCheck(target.claims, sources, room));
+        return messages;
+      }
       add('user', turns.length ? RocketResearch.buildFollowUp(prompt, RocketResearch.relevantSources(sources, turns.map((turn) => turn.reply)), room) : RocketResearch.buildPrompt(ask, sources, room));
       return messages;
     }
@@ -372,7 +400,7 @@ Use only the document. If it does not contain the answer, say so. When answering
         const tooLarge = response.status === 413;
         throw Object.assign(new Error(limited ? 'The free AI service is busy. Try again in a minute.'
           : tooLarge ? 'That is too long for the free AI service. Try a shorter piece of text.'
-          : `The AI service is unavailable right now (HTTP ${response.status}). Try again in a few minutes.`), { limited, tooLarge });
+          : `The AI service is unavailable right now (HTTP ${response.status}). Try again in a few minutes.`), { limited, tooLarge, down: response.status >= 500 });
       }
       let result;
       if (response.headers.get('content-type')?.includes('event-stream')) {
@@ -410,7 +438,10 @@ Use only the document. If it does not contain the answer, say so. When answering
           keepInView(() => drawReply(pending.content, target.sources.length ? RocketResearch.tidy(text) : text, target.sources));
         }, target.sources.length > 0);
         startCooldown();
-        const answer = RocketResearch.trimEcho(target.sources.length ? RocketResearch.tidy(reply) : reply, ask);
+        const isCheck = target.claims && !target.turns.length;
+        const verdicts = isCheck && RocketResearch.readVerdicts(target.claims, RocketResearch.tidy(reply));
+        if (isCheck && !verdicts) throw new Error('The AI did not give a clear verdict. Try again.');
+        const answer = verdicts || RocketResearch.trimEcho(target.sources.length ? RocketResearch.tidy(reply) : reply, ask);
         target.turns.push({ ask, prompt, reply: answer, cut, added });
         return;
       } catch (error) {
@@ -419,8 +450,12 @@ Use only the document. If it does not contain the answer, say so. When answering
           requestLimit = Math.round(requestLimit * 0.7);
           continue;
         }
-        if (!error.limited || retried) throw error;
+        if (!(error.limited || error.down) || retried) throw error;
         retried = true;
+        if (error.down) {
+          ui.workingText.textContent = 'The AI service had a problem. Trying once more…';
+          await new Promise((resolve) => { window.setTimeout(resolve, 5000); });
+        }
       }
     }
   }
@@ -487,16 +522,23 @@ Use only the document. If it does not contain the answer, say so. When answering
   }
 
   /* Marks points that have no source, or that do not match the paper they cite. */
-  function reviewReply(content, sources) {
+  function reviewReply(content, sources, second) {
     let points = 0;
+    let doubted = 0;
     let flagged = 0;
     const used = [...new Set([...content.querySelectorAll('.cite')].map((mark) => sources[mark.dataset.source - 1]))];
     content.querySelectorAll('p, li').forEach((node, index) => {
+      if (node.querySelector('.verdict-not-enough-evidence')) return; // Nothing is claimed, so there is nothing to check.
       const reasons = new Set();
       // An opening summary without its own links is checked against every paper cited below it.
       const isSummary = !index && node.nodeName === 'P' && content.querySelector('h3') && !node.querySelector('.cite');
       claimsIn(node, sources).forEach(({ text, cited }) => {
         points += 1;
+        const opinion = second?.points?.[points - 1];
+        if (opinion && opinion !== 'supports') {
+          doubted += 1;
+          reasons.add(opinion === 'refutes' ? 'RocketCheck reads the linked paper as saying the opposite.' : 'RocketCheck could not find this in the linked paper.');
+        }
         const { status, reason } = RocketResearch.checkPoint(text, isSummary ? used : cited);
         if (status === 'ok') return;
         flagged += 1;
@@ -514,8 +556,50 @@ Use only the document. If it does not contain the answer, say so. When answering
     const result = !flagged ? 'Every point matches the words and numbers in the paper it cites.'
       : points === 1 ? 'This answer needs a closer look.'
       : `${points - flagged} of ${points} points match the paper they cite. ${flagged === 1 ? 'One needs' : `${flagged} need`} a closer look.`;
-    note.textContent = `${result} This is an automatic check of the abstracts, so open the papers before relying on this.`;
+    const own = !second ? '' : doubted ? ` RocketCheck, our own model, questioned ${doubted} of ${second.points.filter(Boolean).length}.` : ' RocketCheck, our own model, agreed.';
+    if (!points) {
+      note.textContent = 'The papers found did not settle this either way.';
+      return note;
+    }
+    note.textContent = `${result}${own} This is an automatic check of the abstracts, so open the papers before relying on this.`;
     return note;
+  }
+
+  /* ---------- RocketCheck: the model RocketGPT trained ---------- */
+
+  const opinionLine = (papers) => {
+    const count = (verdict) => papers.filter((paper) => paper === verdict).length;
+    const parts = [[count('supports'), 'backs', 'back'], [count('refutes'), 'disputes', 'dispute'], [count('unclear'), 'does not settle', 'do not settle']]
+      .filter(([number]) => number).map(([number, one, many]) => `${number} ${number === 1 ? one : many} it`);
+    return papers.length ? `RocketCheck read ${papers.length} paper${papers.length === 1 ? '' : 's'}: ${parts.join(', ')}.` : 'RocketCheck had no papers to read for this one.';
+  };
+
+  /* Reads every point against the abstracts it cites and, for a claim check, each claim against its own papers. */
+  async function secondOpinion(target, turn, index, button) {
+    const content = ui.resultThread.children[index]?.querySelector('.reply');
+    if (!content || run) return;
+    const claims = !index && target.claims ? target.claims : [];
+    const points = [];
+    content.querySelectorAll('p, li').forEach((node) => !node.querySelector('.verdict-not-enough-evidence') && claimsIn(node, target.sources).forEach(({ text, cited }) => {
+      points.push({ claim: text.replace(/^(Supported|Mixed|Contradicted)\.?\s*/, '').trim(), papers: cited.filter(Boolean).map((source) => source.abstract) });
+    }));
+    const label = button.textContent;
+    button.disabled = true;
+    try {
+      const results = await RocketCheck.check([
+        ...points, ...claims.map(({ text, papers }) => ({ claim: text, papers: papers.map((number) => target.sources[number - 1]?.abstract || '') }))
+      ], (progress) => { button.textContent = progress; });
+      // A point without a linked paper is already flagged, so the model has nothing to add there.
+      turn.second = {
+        points: results.slice(0, points.length).map(({ verdict }, at) => (points[at].papers.length ? verdict : null)),
+        claims: results.slice(points.length).map(({ papers }) => papers)
+      };
+      if (work === target && !run) drawWork();
+      if (!target.shared) saveWork(target);
+    } catch (error) {
+      button.textContent = error.message;
+      window.setTimeout(() => { button.textContent = label; button.disabled = false; }, 3500);
+    }
   }
 
   function actionButton(label, action) {
@@ -527,9 +611,12 @@ Use only the document. If it does not contain the answer, say so. When answering
     return button;
   }
 
-  // A link that opens this question, ready to send. Only the question is in it, not the answer.
-  function questionLink(target) {
-    return `${window.location.origin}${window.location.pathname}?${new URLSearchParams({ tool: target.tool, prompt: target.label })}`;
+  async function shareAnswer(target, button) {
+    try {
+      await copyText(await RocketShare.link(target), button);
+    } catch (error) {
+      button.textContent = error.message;
+    }
   }
 
   async function copyText(text, button) {
@@ -550,7 +637,22 @@ Use only the document. If it does not contain the answer, say so. When answering
     work.turns.forEach((turn, index) => {
       const { article, content } = appendTurn(turn.ask, index);
       drawReply(content, turn.reply, work.sources);
-      if (work.sources.length) article.append(reviewReply(content, work.sources));
+      if (!index && work.claims) {
+        content.querySelectorAll('h3').forEach((heading, at) => {
+          const verdict = heading.nextElementSibling?.querySelector('strong');
+          if (verdict) {
+            verdict.textContent = verdict.textContent.replace(/\.$/, '');
+            verdict.className = `verdict verdict-${verdict.textContent.toLowerCase().replace(/[^a-z]+/g, '-')}`;
+          }
+          const papers = turn.second?.claims?.[at];
+          if (!papers) return;
+          const line = document.createElement('div');
+          line.className = 'second-opinion';
+          line.textContent = opinionLine(papers);
+          heading.nextElementSibling.after(line);
+        });
+      }
+      if (work.sources.length && !turn.own) article.append(reviewReply(content, work.sources, turn.second));
       const noteText = turn.note || (!index && work.note);
       if (noteText) {
         const note = document.createElement('p');
@@ -561,8 +663,13 @@ Use only the document. If it does not contain the answer, say so. When answering
       const actions = document.createElement('div');
       actions.className = 'turn-actions';
       actions.append(actionButton('Copy', (button) => copyText(work.sources.length ? `${turn.reply}\n\nPapers\n${RocketResearch.formatReferences(work.sources)}` : turn.reply, button)));
-      if (!index && work.tool === 'research' && work.label.length <= 1500) {
-        actions.append(actionButton('Copy link to question', (button) => copyText(questionLink(work), button)));
+      if (index === work.turns.length - 1 && RocketShare.canShare(work)) {
+        actions.append(actionButton('Copy link to answer', (button) => shareAnswer(work, button)));
+      }
+      if (work.sources.length && !turn.second && !turn.own && RocketCheck.supported) {
+        const second = actionButton('Get a second opinion', (button) => secondOpinion(work, turn, index, button));
+        second.title = 'RocketCheck, a small model we trained, reads the papers again on your device. About 40 MB the first time.';
+        actions.append(second);
       }
       if (index === work.turns.length - 1) actions.append(actionButton('Try again', tryAgain));
       article.append(actions);
@@ -658,6 +765,9 @@ Use only the document. If it does not contain the answer, say so. When answering
         if (!ui.request.value && !fullRequests[ask]) ui.request.value = ask;
         ui.runError.textContent = error.name === 'AbortError' ? 'Stopped. Your request is still in the box.' : error.message;
         ui.runError.hidden = false;
+        if (error.down && target.claims && !target.turns.length && RocketCheck.supported) {
+          ui.runError.append(' ', actionButton('Use RocketCheck, our own model, instead', () => checkWithOwnModel(target)));
+        }
       }
     } finally {
       if (run === current) {
@@ -679,14 +789,15 @@ Use only the document. If it does not contain the answer, say so. When answering
     }
     const target = {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      tool: mode, title: task.title, label: task.label, note: task.note || '', options: task.options || {}, turns: [], sources: [], createdAt: Date.now()
+      tool: mode, title: task.title, label: task.label, note: task.note || '', options: task.options || {}, ...(task.claims ? { claims: task.claims.map((text) => ({ text, papers: [] })) } : {}), turns: [], sources: [], createdAt: Date.now()
     };
     work = target;
     ui.fileNote.textContent = '';
     drawWork();
     window.scrollTo(0, 0);
     perform(task.label, async (signal, pending) => {
-      if (target.tool === 'research') {
+      if (target.claims) await findEvidence(target, signal);
+      else if (target.tool === 'research') {
         ui.workingText.textContent = 'Searching published papers…';
         target.sources = await RocketResearch.findSources(task.label, target.options, signal);
         if (signal.aborted) throw stopped();
@@ -697,11 +808,60 @@ Use only the document. If it does not contain the answer, say so. When answering
     });
   }
 
+  /* Finds a few papers for each claim. The index takes one search a second, so they go one at a time. */
+  async function findEvidence(target, signal) {
+    const all = [];
+    let failure;
+    for (const [index, claim] of target.claims.entries()) {
+      ui.workingText.textContent = target.claims.length > 1 ? `Finding papers on claim ${index + 1} of ${target.claims.length}…` : 'Searching published papers…';
+      if (index) await new Promise((resolve) => { window.setTimeout(resolve, 1100); });
+      if (signal.aborted) throw stopped();
+      try {
+        const found = (await RocketResearch.findSources(claim.text, {}, signal)).slice(0, target.claims.length > 2 ? 3 : target.claims.length > 1 ? 5 : 8);
+        claim.papers = found.map((source) => {
+          const at = all.findIndex(({ url }) => url === source.url);
+          return at < 0 ? all.push(source) : at + 1;
+        });
+      } catch (error) {
+        if (error.name === 'AbortError') throw error;
+        failure = error;
+      }
+    }
+    if (!all.length) throw failure || new Error('No papers matched that. Try a statement that a study could test.');
+    target.sources = all;
+    if (failure) target.note = `${target.note} The paper search failed for part of this, so some claims had less to go on.`.trim();
+    drawPapers(all);
+  }
+
+  /* When the AI service is down, the model RocketGPT trained can still judge claims, on the visitor's own device. */
+  function checkWithOwnModel(target) {
+    if (run) return;
+    perform(target.label, async (signal) => {
+      const results = await RocketCheck.check(
+        target.claims.map(({ text, papers }) => ({ claim: text, papers: papers.map((number) => target.sources[number - 1].abstract) })),
+        (progress) => { if (!signal.aborted) ui.workingText.textContent = progress; }
+      );
+      if (signal.aborted) throw stopped();
+      const reply = target.claims.map(({ text, papers }, index) => {
+        const having = (verdict) => papers.filter((_, at) => results[index].papers[at] === verdict);
+        const [backs, disputes] = [having('supports'), having('refutes')];
+        const verdict = backs.length && disputes.length ? 'Mixed' : backs.length ? 'Supported' : disputes.length ? 'Contradicted' : 'Not enough evidence';
+        const parts = [backs.length && `backing this [${backs.join(', ')}]`, disputes.length && `disputing it [${disputes.join(', ')}]`].filter(Boolean);
+        const why = parts.length ? `RocketCheck reads ${backs.length + disputes.length} of ${papers.length} papers as ${parts.join(' and ')}.` : `RocketCheck read ${papers.length} papers, and none settled it.`;
+        return `## ${text}\n\n**${verdict}.** ${why}`;
+      }).join('\n\n');
+      target.turns.push({
+        ask: target.label, prompt: target.label, reply, own: true,
+        note: 'These verdicts come only from RocketCheck, a small model we trained. It makes mistakes, so open the papers before relying on this.'
+      });
+    });
+  }
+
   async function findMorePapers(target, ask, signal) {
     ui.workingText.textContent = 'Looking for more papers…';
     try {
       const known = new Set(target.sources.map((source) => source.url));
-      const found = await RocketResearch.findSources(ask, { ...target.options, topic: target.label }, signal);
+      const found = await RocketResearch.findSources(ask, { ...target.options, topic: target.claims ? target.claims[0].text : target.label }, signal);
       return { added: found.filter((source) => !known.has(source.url)).slice(0, 5) };
     } catch (error) {
       if (error.name === 'AbortError') throw error;
@@ -719,7 +879,7 @@ Use only the document. If it does not contain the answer, say so. When answering
       let prompt = fullRequests[ask] || ask;
       let searchNote = '';
       let addedCount = 0;
-      if (target.tool === 'research') {
+      if (usesPapers(target)) {
         const { added, note = '' } = isIdea ? { added: [] } : await findMorePapers(target, ask, signal);
         searchNote = note;
         addedCount = added.length;
@@ -732,6 +892,7 @@ Use only the document. If it does not contain the answer, say so. When answering
       }
       await addReply(target, pending, ask, prompt, signal, addedCount);
       if (searchNote) target.turns.at(-1).note = searchNote;
+      delete target.shared;
     });
   }
 
@@ -906,6 +1067,41 @@ Use only the document. If it does not contain the answer, say so. When answering
 
   /* ---------- Opening the page ---------- */
 
+  /* Opens an answer that came in a link, with its papers loaded fresh from the index. */
+  async function openShared() {
+    let shared;
+    try {
+      shared = await RocketShare.read(window.location.hash);
+    } catch {
+      // A cut-off or edited link cannot be unpacked.
+    }
+    window.history.replaceState(null, '', window.location.pathname);
+    if (!shared) {
+      ui.fileNote.textContent = 'That shared link is damaged or incomplete. Ask for it again, or start something new here.';
+      return;
+    }
+    const { ids, ...rest } = shared;
+    run?.controller.abort();
+    run = undefined;
+    const target = {
+      ...rest, id: `shared-${Date.now()}`, title: { research: 'Research answer', check: 'Claim check', code: 'Code', text: 'Reply' }[rest.tool], options: {}, sources: [], shared: true,
+      note: 'Someone shared this with you, and the wording comes from their link.'
+    };
+    mode = target.tool;
+    if (ids.length) {
+      ui.modeHelp.textContent = 'Opening a shared answer…';
+      try {
+        target.sources = await RocketResearch.loadSources(ids);
+        target.note += ' The papers were loaded fresh from OpenAlex, and the points were checked against them just now.';
+      } catch {
+        target.note += ' The papers could not be loaded right now, so its points are unchecked.';
+      }
+    }
+    work = target;
+    drawWork();
+    showSaved();
+  }
+
   const parameters = new URLSearchParams(window.location.search);
   if (modes[parameters.get('tool')]) mode = parameters.get('tool');
   try {
@@ -917,8 +1113,10 @@ Use only the document. If it does not contain the answer, say so. When answering
   refresh();
   showSaved();
   showWait();
+  window.addEventListener('hashchange', () => { if (window.location.hash.startsWith('#a=')) openShared(); });
   const sharedPrompt = parameters.get('prompt');
-  if (sharedPrompt) {
+  if (window.location.hash.startsWith('#a=')) openShared();
+  else if (sharedPrompt) {
     ui.request.value = sharedPrompt.slice(0, 4000);
     if (parameters.get('launch') === '1') {
       // Drop the launch flag so that reloading the page does not send the request again.

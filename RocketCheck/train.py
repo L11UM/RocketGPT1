@@ -1,0 +1,89 @@
+"""Trains RocketCheck. See README.md for where the files come from.
+
+python train.py --base minilm --health healthver/data --general vitaminc --out rocketcheck-1.pt
+"""
+import argparse, math, random, time
+import numpy as np, torch, torch.nn.functional as F
+from sklearn.metrics import f1_score
+from data import Encoder, general, health
+from model import Checker, load_base
+
+
+def batches(data, size, shuffle=False):
+    order = list(range(len(data)))
+    if shuffle:  # Similar lengths go together, in random order, so little time is spent on padding.
+        random.shuffle(order)
+        order = [i for s in range(0, len(order), size * 40) for i in sorted(order[s:s + size * 40], key=lambda i: len(data[i][0]))]
+    else:
+        order.sort(key=lambda i: len(data[i][0]))
+    groups = [order[i:i + size] for i in range(0, len(order), size)]
+    if shuffle:
+        random.shuffle(groups)
+    for group in groups:
+        longest = max(len(data[i][0]) for i in group)
+        ids = torch.zeros(len(group), longest, dtype=torch.long)
+        mask, types = ids.clone(), ids.clone()
+        for row, i in enumerate(group):
+            n = len(data[i][0])
+            ids[row, :n], types[row, :n], mask[row, :n] = torch.tensor(data[i][0]), torch.tensor(data[i][1]), 1
+        yield group, ids, mask, types, torch.tensor([data[i][2] for i in group])
+
+
+def predict(model, data):
+    model.eval()
+    out = torch.zeros(len(data), 3)
+    with torch.no_grad():
+        for group, ids, mask, types, _ in batches(data, 64):
+            out[group] = torch.softmax(model(ids, mask, types), -1)
+    return out.numpy()
+
+
+def macro_f1(model, data):
+    return f1_score([row[2] for row in data], predict(model, data).argmax(1), average='macro')
+
+
+if __name__ == '__main__':
+    args = argparse.ArgumentParser()
+    args.add_argument('--base', required=True); args.add_argument('--health', required=True); args.add_argument('--general', required=True)
+    args.add_argument('--out', default='rocketcheck-1.pt'); args.add_argument('--general-examples', type=int, default=90000)
+    args.add_argument('--rounds', type=int, default=4); args.add_argument('--rate', type=float, default=7e-5); args.add_argument('--seed', type=int, default=1)
+    o = args.parse_args()
+    random.seed(o.seed); np.random.seed(o.seed); torch.manual_seed(o.seed)
+    encode = Encoder(o.base)
+
+    facts = general(o.general, 'train'); random.shuffle(facts)
+    # The same number of each label, so the model does not lean toward "supports".
+    pools = [[(*encode(c, e), y) for c, e, y in [f for f in facts if f[2] == label][:o.general_examples // 3]] for label in range(3)]
+    studies = health(o.health, 'train'); study_rows = [(*encode(c, e), y) for c, e, y, _ in studies]
+    check_health = [(*encode(c, e), y) for c, e, y, _ in health(o.health, 'dev')]
+    held = general(o.general, 'dev'); random.Random(0).shuffle(held)
+    check_general = [(*encode(c, e), y) for c, e, y in held[:2500]]
+
+    model = load_base(Checker(), f'{o.base}/model.onnx')
+    is_head = lambda name: name.startswith('head')
+    optimizer = torch.optim.AdamW([
+        {'params': [p for n, p in model.named_parameters() if is_head(n)], 'lr': o.rate * 5},
+        {'params': [p for n, p in model.named_parameters() if not is_head(n)], 'lr': o.rate}], weight_decay=0.01)
+    rates = [group['lr'] for group in optimizer.param_groups]
+    unrelated = len(study_rows) // 8
+    total = o.rounds * math.ceil((o.general_examples // o.rounds + len(study_rows) + unrelated * 2) / 32)
+    step = best = 0; began = time.time()
+    for turn in range(o.rounds):
+        rows = study_rows + [r for pool in pools for r in pool[turn * len(pool) // o.rounds:(turn + 1) * len(pool) // o.rounds]]
+        # Evidence about something else: the model must learn to call it neutral.
+        added = 0
+        while added < unrelated:
+            a, b = random.choice(studies), random.choice(studies)
+            if a[3] != b[3]: rows.append((*encode(a[0], b[1]), 2)); added += 1
+        for _ in range(unrelated): rows.append((*encode(random.choice(facts)[0], random.choice(facts)[1]), 2))
+        model.train()
+        for _, ids, mask, types, labels in batches(rows, 32, True):
+            scale = min(step / (total * 0.05), 1) * max(0, (total - step) / total)
+            for group, rate in zip(optimizer.param_groups, rates): group['lr'] = rate * scale
+            loss = F.cross_entropy(model(ids, mask, types), labels, label_smoothing=0.05)
+            optimizer.zero_grad(); loss.backward(); torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0); optimizer.step(); step += 1
+            if step % 200 == 0: print(f'{step}/{total} loss {loss.item():.3f} {time.time() - began:.0f}s', flush=True)
+        on_health, on_general = macro_f1(model, check_health), macro_f1(model, check_general)
+        print(f'round {turn + 1}: validation macro F1, health {on_health:.3f}, general {on_general:.3f}', flush=True)
+        if (on_health + on_general) / 2 > best:
+            best = (on_health + on_general) / 2; torch.save(model.state_dict(), o.out)

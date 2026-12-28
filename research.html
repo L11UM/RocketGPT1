@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark light" />
+  <title>Research | RocketGPT</title>
+  <meta name="description" content="RocketCheck is a small model RocketGPT trained to tell whether a passage supports a claim. See how it was trained, how often it is right, and try it on your own device." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="canonical" href="https://rocketgpt.net/research.html" />
+  <link rel="icon" type="image/svg+xml" href="/pwa-icon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="RocketGPT" />
+  <meta property="og:title" content="Research | RocketGPT" />
+  <meta property="og:description" content="RocketCheck is a small model RocketGPT trained to tell whether a passage supports a claim. See how it was trained, how often it is right, and try it on your own device." />
+  <meta property="og:url" content="https://rocketgpt.net/research.html" />
+  <meta property="og:image" content="https://rocketgpt.net/rocketgpt-share.png?v=20261229" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="RocketGPT. Ask a research question, get an answer linked to real papers." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Research | RocketGPT" />
+  <meta name="twitter:description" content="RocketCheck is a small model RocketGPT trained to tell whether a passage supports a claim. See how it was trained, how often it is right, and try it on your own device." />
+  <meta name="twitter:image" content="https://rocketgpt.net/rocketgpt-share.png?v=20261229" />
+  <script src="site.js?v=20261229"></script>
+  <link rel="preload" href="assets/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="site.css?v=20261229" />
+  <link rel="stylesheet" href="research.css?v=20261230" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner wrap">
+      <a class="brand" href="/" aria-label="RocketGPT home">
+        <img src="/rocketgpt-logo.svg" alt="" width="28" height="36" />
+        <span>RocketGPT</span>
+      </a>
+      <nav class="site-nav" id="siteNav" aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href="/rocketgpt.html">Rocket 2.0</a>
+        <a href="/nall-e.html">NALL-E</a>
+        <a href="/research.html" aria-current="page">Research</a>
+        <a href="/blog.html">Blog</a>
+        <a href="/store.html">Store</a>
+      </nav>
+      <div class="header-actions">
+        <button class="theme-toggle" type="button" aria-label="Switch theme">
+          <svg class="moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 12.2A7 7 0 0 1 7.8 3.5a7 7 0 1 0 8.7 8.7z" /></svg>
+          <svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.4" /><path d="M10 2.5v1.6M10 15.9v1.6M2.5 10h1.6M15.9 10h1.6M4.7 4.7l1.1 1.1M14.2 14.2l1.1 1.1M15.3 4.7l-1.1 1.1M5.8 14.2l-1.1 1.1" /></svg>
+        </button>
+        <a class="button" href="/rocketgpt.html"><span class="cta-verb">Open&nbsp;</span>Rocket 2.0</a>
+        <button class="menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="siteNav">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" /></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="intro">
+      <h1>We trained a small model to check claims against evidence.</h1>
+      <p class="lead">It is called RocketCheck. Give it a claim and a passage, and it says whether the passage backs the claim, disputes it, or doesn't settle it. It runs on your own device, so what you type here isn't sent to anyone.</p>
+    </section>
+
+    <form class="bench" id="bench" aria-labelledby="bench-title">
+      <h2 id="bench-title">Try it</h2>
+      <div class="bench-fields">
+        <div>
+          <label for="benchClaim">Claim</label>
+          <textarea id="benchClaim" rows="5" maxlength="400" required>The museum opened before 1990.</textarea>
+        </div>
+        <div>
+          <label for="benchPassage">Passage to check it against</label>
+          <textarea id="benchPassage" rows="5" maxlength="3000" required>The museum opened to the public in the spring of 1994, after three years of building work, and drew 200,000 visitors in its first year.</textarea>
+        </div>
+      </div>
+      <div class="bench-actions">
+        <button class="button" type="submit" id="benchRun">Check this claim</button>
+        <button class="button button-quiet" type="button" id="benchNext">Try another example</button>
+        <p id="benchStatus" role="status" aria-live="polite">The first check downloads about 40 MB.</p>
+      </div>
+      <div class="bench-result" id="benchResult" hidden>
+        <p><strong class="verdict" id="benchVerdict"></strong></p>
+        <p id="benchWhy"></p>
+        <p id="benchCaveat" hidden></p>
+      </div>
+      <p class="bench-note">The examples are short passages we wrote for this demo, not quotes from studies.</p>
+    </form>
+
+    <section class="split" aria-labelledby="score-title">
+      <div>
+        <h2 id="score-title">How often it is right</h2>
+        <p>We scored RocketCheck on questions kept out of training. Each one asks whether the evidence really supports a claim.</p>
+        <p>Rocket 2.0 already had a simpler check that matches numbers and words. It was built to catch made-up figures and unrelated citations, not to read meaning.</p>
+        <p>RocketCheck is much better on short evidence. On long passages the two are nearly even.</p>
+      </div>
+      <figure class="scores">
+        <figcaption>Telling supported claims from the rest, balanced accuracy</figcaption>
+        <div class="score-group">
+          <h3>Health claims, 1,823 questions</h3>
+          <div class="score score-ours"><span>RocketCheck</span><span class="score-track"><span style="width: 77%"></span></span><b>77%</b></div>
+          <div class="score"><span>Word matching</span><span class="score-track"><span style="width: 51%"></span></span><b>51%</b></div>
+        </div>
+        <div class="score-group">
+          <h3>General facts, 3,000 questions</h3>
+          <div class="score score-ours"><span>RocketCheck</span><span class="score-track"><span style="width: 75%"></span></span><b>75%</b></div>
+          <div class="score"><span>Word matching</span><span class="score-track"><span style="width: 58%"></span></span><b>58%</b></div>
+        </div>
+        <div class="score-group">
+          <h3>Long Wikipedia passages, 400 questions</h3>
+          <div class="score score-ours"><span>RocketCheck</span><span class="score-track"><span style="width: 75%"></span></span><b>75%</b></div>
+          <div class="score"><span>Word matching</span><span class="score-track"><span style="width: 73%"></span></span><b>73%</b></div>
+        </div>
+        <p class="score-key">The vertical line marks 50%, the score for guessing.</p>
+      </figure>
+    </section>
+
+    <section class="split" aria-labelledby="limits-title">
+      <div>
+        <h2 id="limits-title">Where it goes wrong</h2>
+      </div>
+      <ul class="plain">
+        <li>It is wrong often enough that you should still open the source. Choosing between all three answers, it gets 73% right on health claims and 68% on general facts.</li>
+        <li>It is least reliable when it says a passage disputes a claim. That is right about two times in three.</li>
+        <li>It reads two sentences at a time, so it can miss a point that is spread across a passage.</li>
+        <li>It judges whether the evidence backs a claim, not whether the claim is true. Weak evidence can still back a false claim.</li>
+        <li>Most of the health claims it learned from were about COVID-19, and all of its examples were in English.</li>
+      </ul>
+    </section>
+
+    <section class="split" aria-labelledby="made-title">
+      <div>
+        <h2 id="made-title">How we made it</h2>
+      </div>
+      <div class="prose">
+        <p>We started from all-MiniLM-L6-v2, an open model that already represents the meaning of sentences, and trained it to do a different job. It learned from about 101,000 examples of claims paired with evidence, plus some deliberately unrelated pairs so it would learn to say when a passage doesn't settle anything.</p>
+        <p>Some examples are real health claims matched with studies. The rest are facts from Wikipedia, many with a small edit that changes whether the claim is true. We then shrank the model to 23 MB so it could run in a browser.</p>
+        <p>It has 22.9 million parameters. Large language models have billions. It can't chat or write, and it isn't the model behind Rocket 2.0's answers, which comes from Pollinations.</p>
+        <p>The training code, scores and instructions are <a href="https://github.com/L11UM/RocketGPT1/tree/main/RocketCheck">on GitHub</a>, and you can <a href="assets/rocketcheck/rocketcheck-1.onnx" download>download the model</a> to use yourself.</p>
+      </div>
+    </section>
+
+    <section class="split" aria-labelledby="use-title">
+      <div>
+        <h2 id="use-title">Where we use it</h2>
+      </div>
+      <div class="prose">
+        <p>In Rocket 2.0, press “Get a second opinion” under an answer that cites papers. RocketCheck reads those abstracts again and says which points it agrees with. If the AI service is down, it can check a claim by itself.</p>
+        <p><a class="button" href="rocketgpt.html?tool=check">Check a claim in Rocket 2.0</a></p>
+      </div>
+    </section>
+
+    <section class="split" aria-labelledby="credit-title">
+      <div>
+        <h2 id="credit-title">Built on open work</h2>
+      </div>
+      <ul class="plain">
+        <li><a href="https://github.com/sarrouti/HealthVer">HealthVer</a> by Sarrouti and colleagues (2021), CC BY 4.0. Health claims matched with studies.</li>
+        <li><a href="https://github.com/TalSchuster/VitaminC">VitaminC</a> by Schuster, Fisch and Barzilay (2021), CC BY-SA 3.0, with text from Wikipedia. General facts.</li>
+        <li><a href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2">all-MiniLM-L6-v2</a> from Sentence Transformers, Apache 2.0. The model we started from.</li>
+        <li><a href="https://onnxruntime.ai/">ONNX Runtime</a> from Microsoft, MIT. Runs the model in your browser.</li>
+      </ul>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner wrap">
+      <div>
+        <a class="brand" href="/">RocketGPT</a>
+        <p>Rocket 2.0 and NALL-E run on Pollinations, a public AI service. AI can be wrong, so check anything important.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="/rocketgpt.html">Rocket 2.0</a>
+        <a href="/nall-e.html">NALL-E</a>
+        <a href="/research.html">Research</a>
+        <a href="/blog.html">Blog</a>
+        <a href="/store.html">Store</a>
+        <a href="/blog/feed.xml">RSS feed</a>
+      </nav>
+    </div>
+  </footer>
+  <script src="rocketcheck.js?v=20261230" defer></script>
+  <script src="research.js?v=20261230" defer></script>
+</body>
+</html>

@@ -39,7 +39,7 @@
 .composer { order: 1; padding: 10px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); box-shadow: var(--shadow); }
 .composer:focus-within { border-color: var(--accent); }
 .composer.is-drop { border: 1px dashed var(--accent); background: var(--surface); }
-.modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; border-radius: 10px; background: var(--surface); }
+.modes { display: grid; grid-template-columns: repeat(5, auto); gap: 4px; padding: 4px; border-radius: 10px; background: var(--surface); }
 .modes button { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; gap: 8px; padding: 0 8px; border: 0; border-radius: 7px; background: none; color: var(--muted); cursor: pointer; font-size: 15px; font-weight: 600; }
 .modes button:hover { color: var(--ink); }
 .modes button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
@@ -95,7 +95,12 @@
 .cite:hover { background: var(--accent); color: var(--on-accent); }
 .flag { display: block; width: fit-content; margin-top: 4px; padding-left: 10px; border-left: 3px solid var(--flame); color: var(--flame); font-size: 14px; font-weight: 550; line-height: 1.45; }
 .review { margin-top: 18px; color: var(--muted); font-size: 14px; line-height: 1.5; }
-.turn-actions { display: flex; gap: 18px; margin-top: 10px; }
+.verdict { display: inline-block; margin-right: 6px; padding: 1px 10px; border-radius: 6px; background: var(--surface-strong); font-size: 14px; font-weight: 650; line-height: 24px; }
+.verdict-supported { background: var(--accent); color: var(--on-accent); }
+.verdict-contradicted { background: var(--danger); color: var(--bg); }
+.verdict-mixed { background: var(--accent-soft); color: var(--accent); }
+.second-opinion { margin-top: 6px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.turn-actions { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; }
 .working { margin-top: 22px; }
 .working-line { display: flex; min-height: 32px; align-items: center; justify-content: space-between; gap: 16px; font-weight: 550; font-variant-numeric: tabular-nums; }
 .working progress { display: block; width: 100%; height: 4px; margin-top: 8px; appearance: none; border: 0; border-radius: 2px; background: var(--surface-strong); }

@@ -207,6 +207,7 @@ def generate_article_pages(posts_path: Path, articles_dir: Path) -> None:
         <a href="/">Home</a>
         <a href="/rocketgpt.html">Rocket 2.0</a>
         <a href="/nall-e.html">NALL-E</a>
+        <a href="/research.html">Research</a>
         <a href="/blog.html" aria-current="page">Blog</a>
         <a href="/store.html">Store</a>
       </nav>
@@ -253,6 +254,7 @@ def generate_article_pages(posts_path: Path, articles_dir: Path) -> None:
       <nav aria-label="Footer">
         <a href="/rocketgpt.html">Rocket 2.0</a>
         <a href="/nall-e.html">NALL-E</a>
+        <a href="/research.html">Research</a>
         <a href="/blog.html">Blog</a>
         <a href="/store.html">Store</a>
         <a href="/blog/feed.xml">RSS feed</a>

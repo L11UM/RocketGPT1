@@ -1,6 +1,6 @@
 # RocketGPT
 
-RocketGPT is a static website with browser-based AI tools and image generation. Rocket 2.0 is a task-focused AI tool powered by a third-party large language model through Pollinations. It writes text, generates computer code, and helps summarize, translate, rewrite, or find key details in text. It does not execute generated code or independently run external workflows. NALL-E uses Pollinations' public image service. RocketGPT has not trained or hosted the model powering Rocket 2.0.
+RocketGPT is a static website with browser-based AI tools and image generation. Rocket 2.0 is a task-focused AI tool powered by a third-party large language model through Pollinations. It writes text, generates computer code, and helps summarize, translate, rewrite, or find key details in text. It does not execute generated code or independently run external workflows. NALL-E uses Pollinations' public image service. RocketGPT has not trained or hosted the model powering Rocket 2.0. It has trained RocketCheck, a small model that checks claims against evidence in the visitor's browser.
 
 ## Run locally
 
@@ -18,8 +18,14 @@ Open [http://localhost:8000/](http://localhost:8000/) for the homepage. Direct A
 
 - `site.css` and `site.js` — the shared look: colors, type, header, footer, buttons, light and dark themes, and the phone menu. Every page loads these first, then its own stylesheet.
 - `index.html`, `home.css`, and `home.js` — homepage, prompt of the day, and sharing.
-- `rocketgpt.html`, `rocketgpt.css`, and `rocketgpt.js` — Rocket 2.0: one request box with four modes, live replies, follow-ups, and saved work.
+- `rocketgpt.html`, `rocketgpt.css`, and `rocketgpt.js` — Rocket 2.0: one request box with five modes, live replies, follow-ups, and saved work.
 - `rocket-research.js` — paper search through OpenAlex, the research prompt, and the check of each point against its cited abstract.
+- `rocket-share.js` — links that carry a whole answer in the address, after the `#`, so nothing is stored on a server.
+- `rocketcheck.js`, `rocketcheck-worker.mjs`, and `rocketcheck-core.mjs` — run RocketCheck in the browser, only when someone asks for it.
+- `assets/rocketcheck/` — the RocketCheck model, its word list, and its license notice.
+- `assets/ort/` — ONNX Runtime Web (MIT), which runs the model.
+- `RocketCheck/` — training code, scores, and limits. Not published on the site.
+- `research.html`, `research.css`, and `research.js` — the Research page and its live demo.
 - `rocket-render.js` and `rocket-files.js` — result formatting, and reading PDFs and text files in the browser.
 - `assets/pdfjs/` — Mozilla's PDF.js (Apache 2.0), loaded only when someone adds a PDF.
 - `assets/fonts/` — Schibsted Grotesk (SIL Open Font License).
@@ -45,9 +51,13 @@ The RocketGPT blog is at `blog.html`; dated product updates and daily editorial 
 
 The showcase-only merchandise preview is at `store.html`. It displays concept art for a RocketGPT hat, shirt, and hoodie; it does not take orders or payments.
 
-Rocket 2.0 has one request box with four modes: ask or write, research, code (write, fix, explain, or improve it), and document (text or a PDF). Replies appear as they are written. Any result can be refined with follow-ups, copied, or downloaded. The last 20 results are saved in the visitor's browser only.
+Rocket 2.0 has one request box with five modes: ask or write, research, check a claim, code (write, fix, explain, or improve it), and document (text or a PDF). Replies appear as they are written. Any result can be refined with follow-ups, copied, or downloaded. The last 20 results are saved in the visitor's browser only.
 
-The research tool sends the question to [OpenAlex](https://openalex.org), a free index of published papers, and gives the model up to ten abstracts to answer from. Typed follow-ups search for more papers. When its search by meaning is busy, a keyword search stands in. Each request is kept under 18,000 characters and shrinks if the AI service still says it is too large. Citations to papers that were not provided are removed. The page then compares the numbers and words in each point with the abstracts it cites, and flags points that have no source or do not match. That check cannot judge meaning, and the model reads abstracts, not full papers. OpenAlex allows about 100 searches per visitor per day without a key. The provider's rate limit allows about one response per public IP every 45 seconds.
+The research tool sends the question to [OpenAlex](https://openalex.org), a free index of published papers, and gives the model up to ten abstracts to answer from. Typed follow-ups search for more papers. When its search by meaning is busy, a keyword search stands in. Each request is kept under 18,000 characters and shrinks if the AI service still says it is too large. Citations to papers that were not provided are removed. The page then compares the numbers and words in each point with the abstracts it cites, and flags points that have no source or do not match. That check cannot judge meaning, and the model reads abstracts, not full papers. "Get a second opinion" runs RocketCheck over the same abstracts.
+
+Check a claim takes a statement or a pasted passage, picks up to four statements a study could test, finds papers for each, and asks for a verdict: supported, mixed, contradicted, or not enough evidence. A verdict that cites no paper is changed to not enough evidence. If the AI service is down, RocketCheck can give the verdicts alone.
+
+OpenAlex allows about 100 searches per visitor per day without a key. The provider's rate limit allows about one response per public IP every 45 seconds.
 
 `nall-e.html` is RocketGPT's NALL-E text-to-image experience. It sends prompts directly from the browser to Pollinations' public image service and displays a downloadable result; no OpenAI key, Render image endpoint, or owner account is required. The provider controls availability and may rate-limit or reject requests. Prompts are sent to Pollinations, so users should not enter sensitive information. NALL-E uses a third-party image service rather than a model trained from scratch by RocketGPT.
 

@@ -109,7 +109,7 @@
   <script src="/site.js?v=20261229"></script>
   <link rel="preload" href="/assets/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/site.css?v=20261229" />
-  <link rel="stylesheet" href="/home.css?v=20261229" />
+  <link rel="stylesheet" href="/home.css?v=20261230" />
 </head>
 <body>
   <header class="site-header">
@@ -122,6 +122,7 @@
         <a href="/" aria-current="page">Home</a>
         <a href="/rocketgpt.html">Rocket 2.0</a>
         <a href="/nall-e.html">NALL-E</a>
+        <a href="/research.html">Research</a>
         <a href="/blog.html">Blog</a>
         <a href="/store.html">Store</a>
       </nav>
@@ -186,6 +187,10 @@
     <section class="band wrap" aria-labelledby="uses-title">
       <h2 id="uses-title">More you can do with Rocket 2.0</h2>
       <div class="uses">
+        <article>
+          <h3><a href="/rocketgpt.html?tool=check">Check a claim</a></h3>
+          <p>Paste a statement, a post or an AI answer. See whether published papers support it, dispute it, or don't settle it.</p>
+        </article>
         <article>
           <h3><a href="/rocketgpt.html">Write and edit</a></h3>
           <p>Draft something for the tone, audience and format you need, then keep refining it with follow-ups.</p>
@@ -254,13 +259,13 @@
       <div>
         <h2 id="company-title">About RocketGPT</h2>
         <p>RocketGPT is an American artificial intelligence research and deployment company focused on building practical AI products and bringing them to people.</p>
-        <p>Our projects include Rocket 2.0, an AI workspace for research, writing, code and documents, and NALL-E, our text-to-image experience. Some products use third-party AI models and services, and we name those providers where they are used.</p>
+        <p>Our projects include Rocket 2.0, an AI workspace for research, writing, code and documents, NALL-E, our text-to-image experience, and <a href="/research.html">RocketCheck</a>, a small model we trained to check claims against evidence. Some products use third-party AI models and services, and we name those providers where they are used.</p>
       </div>
       <div class="faq">
         <h2 id="faq-title" class="sr-only">Frequently asked questions</h2>
         <details>
           <summary>What is Rocket 2.0?</summary>
-          <p>A browser-based AI tool powered by a large language model (LLM) provided through Pollinations. Use it to research a question with published papers indexed by OpenAlex, write, work with code, or ask about a document. RocketGPT has not trained or hosted the model.</p>
+          <p>A browser-based AI tool powered by a large language model (LLM) provided through Pollinations. Use it to research a question or check a claim with published papers indexed by OpenAlex, write, work with code, or ask about a document. RocketGPT has not trained or hosted that model. We did train RocketCheck, the small model that gives a second opinion on answers.</p>
         </details>
         <details>
           <summary>Is Rocket 2.0 free to use?</summary>
@@ -268,7 +273,7 @@
         </details>
         <details>
           <summary>What happens to what I type?</summary>
-          <p>Your request is sent to Pollinations, and research questions are also sent to OpenAlex. Files stay on your device, but their text is sent with your request. Your saved results stay in your browser. Leave out passwords, payment details and other private information.</p>
+          <p>Your request is sent to Pollinations, and research questions and claims are also sent to OpenAlex. RocketCheck runs on your device and sends nothing. Files stay on your device, but their text is sent with your request. Your saved results stay in your browser. Leave out passwords, payment details and other private information.</p>
         </details>
         <details>
           <summary>Can Rocket 2.0 run code or automate tasks?</summary>
@@ -294,6 +299,7 @@
       <nav aria-label="Footer">
         <a href="/rocketgpt.html">Rocket 2.0</a>
         <a href="/nall-e.html">NALL-E</a>
+        <a href="/research.html">Research</a>
         <a href="/blog.html">Blog</a>
         <a href="/store.html">Store</a>
         <a href="/blog/feed.xml">RSS feed</a>
