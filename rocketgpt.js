@@ -614,20 +614,52 @@ Use only the document. If it does not contain the answer, say so. When answering
     return button;
   }
 
-  async function shareAnswer(target, button) {
-    try {
-      await copyText(await RocketShare.link(target), button);
-    } catch (error) {
-      button.textContent = error.message;
-    }
+  /* What goes above the link in someone's message. */
+  function shareText({ tool, claims, label, turns }) {
+    if (tool === 'research') return `${label}\nThe answer, with the papers behind it:`;
+    if (tool !== 'check') return 'Made with Rocket 2.0:';
+    if (claims?.length !== 1) return 'I checked these claims against published papers:';
+    const verdict = turns[0].reply.match(/\*\*(.+?)\.?\*\*/)?.[1];
+    return `“${claims[0].text}”\n${verdict ? `Verdict: ${verdict}. ` : ''}The papers behind it:`;
   }
 
-  async function copyText(text, button) {
+  /* Phones open their own share menu. Computers copy the link. The link is made early, because phones only allow a share right after a tap. */
+  function shareButton(target) {
+    const link = RocketShare.link(target);
+    link.catch(() => {});
+    const button = actionButton('Share answer', async () => {
+      try {
+        const url = await link;
+        if (navigator.share && window.matchMedia('(pointer: coarse)').matches) await navigator.share({ text: shareText(target), url });
+        else await copyText(url, button, 'Link copied');
+      } catch (error) {
+        if (error.name !== 'AbortError') button.textContent = error.message;
+      }
+    });
+    button.className = 'button share-answer';
+    return button;
+  }
+
+  /* Tells someone who opened a link what they are looking at, and how to try it. */
+  function sharedIntro({ tool }) {
+    const box = document.createElement('div');
+    box.className = 'shared-intro';
+    const text = document.createElement('p');
+    text.textContent = ['check', 'research'].includes(tool)
+      ? 'This is a shared answer from Rocket 2.0. It finds published papers and shows you what they say. Free, with no account.'
+      : 'This is a shared answer from Rocket 2.0, a free AI tool. No account needed.';
+    const button = actionButton({ check: 'Check your own claim', research: 'Ask your own question' }[tool] || 'Try it yourself', startOver);
+    button.className = 'button';
+    box.append(text, button);
+    return box;
+  }
+
+  async function copyText(text, button, done = 'Copied') {
     const { textContent: label } = button;
-    if (label === 'Copied') return;
+    if (label === done) return;
     try {
       await navigator.clipboard.writeText(text);
-      button.textContent = 'Copied';
+      button.textContent = done;
     } catch {
       button.textContent = 'Copy unavailable';
     }
@@ -636,7 +668,7 @@ Use only the document. If it does not contain the answer, say so. When answering
 
   function drawWork() {
     ui.resultTitle.textContent = work.title;
-    ui.resultThread.replaceChildren();
+    ui.resultThread.replaceChildren(...(work.shared ? [sharedIntro(work)] : []));
     work.turns.forEach((turn, index) => {
       const { article, content } = appendTurn(turn.ask, index);
       drawReply(content, turn.reply, work.sources);
@@ -665,10 +697,8 @@ Use only the document. If it does not contain the answer, say so. When answering
       }
       const actions = document.createElement('div');
       actions.className = 'turn-actions';
+      if (index === work.turns.length - 1 && !work.shared && RocketShare.canShare(work)) actions.append(shareButton(work));
       actions.append(actionButton('Copy', (button) => copyText(work.sources.length ? `${turn.reply}\n\nPapers\n${RocketResearch.formatReferences(work.sources)}` : turn.reply, button)));
-      if (index === work.turns.length - 1 && RocketShare.canShare(work)) {
-        actions.append(actionButton('Copy link to answer', (button) => shareAnswer(work, button)));
-      }
       if (work.sources.length && !turn.second && !turn.own && RocketCheck.supported) {
         const second = actionButton('Get a second opinion', (button) => secondOpinion(work, turn, index, button));
         second.title = 'RocketCheck, a small model we trained, reads the papers again on your device. About 40 MB the first time.';
@@ -1088,7 +1118,7 @@ Use only the document. If it does not contain the answer, say so. When answering
     run = undefined;
     const target = {
       ...rest, id: `shared-${Date.now()}`, title: { research: 'Research answer', check: 'Claim check', code: 'Code', text: 'Reply' }[rest.tool], options: {}, sources: [], shared: true,
-      note: 'Someone shared this with you, and the wording comes from their link.'
+      note: 'This opened from a link, and the wording comes from that link.'
     };
     mode = target.tool;
     if (ids.length) {

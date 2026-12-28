@@ -100,7 +100,11 @@
 .verdict-contradicted { background: var(--danger); color: var(--bg); }
 .verdict-mixed { background: var(--accent-soft); color: var(--accent); }
 .second-opinion { margin-top: 6px; color: var(--muted); font-size: 14px; line-height: 1.5; }
-.turn-actions { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; }
+.turn-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-top: 14px; }
+.share-answer { min-height: 38px; padding: 0 16px; font-size: 14px; }
+.shared-intro { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; margin-top: 20px; padding: 14px 16px; border-radius: 12px; background: var(--soft); }
+.shared-intro p { max-width: 60ch; font-size: 15px; line-height: 1.5; }
+.shared-intro .button { flex: none; }
 .working { margin-top: 22px; }
 .working-line { display: flex; min-height: 32px; align-items: center; justify-content: space-between; gap: 16px; font-weight: 550; font-variant-numeric: tabular-nums; }
 .working progress { display: block; width: 100%; height: 4px; margin-top: 8px; appearance: none; border: 0; border-radius: 2px; background: var(--surface-strong); }

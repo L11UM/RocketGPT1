@@ -7,12 +7,32 @@
 <pre id="results">No saved work on this address.</pre>
 <script src="../rocket-share.js"></script>
 <script>
-/* Prints the share link for work saved on this address, to make the ready-made examples on the homepage. */
+/*
+ * Prints share links for work saved on this address, to make the ready-made examples on the homepage. ?find=words picks one
+ * claim out of a check of several: its verdict stays word for word, and only its own papers come along, renumbered from 1.
+ */
+const single = (work, at) => {
+  const { text, papers } = work.claims[at];
+  const part = work.turns[0].reply.split(/\n\n(?=## )/)[at];
+  const reply = part.replace(/\[(\d[\d,\s]*)\]/g, (_, list) => `[${list.split(',').map((number) => papers.indexOf(Number(number)) + 1).join(', ')}]`);
+  return { ...work, label: text, turns: [{ ask: text, reply }], sources: papers.map((number) => work.sources[number - 1]), claims: [{ text, papers: papers.map((_, index) => index + 1) }] };
+};
 (async () => {
   const saved = Object.keys(localStorage).flatMap((key) => {
     try { return JSON.parse(localStorage.getItem(key)); } catch { return []; }
   }).filter((work) => work?.turns?.length);
   const lines = [];
+  const find = new URLSearchParams(location.search).get('find');
+  if (find) {
+    for (const words of find.split('|')) {
+      const work = saved.find((item) => item.claims?.some(({ text }) => text.toLowerCase().includes(words)));
+      if (!work) { lines.push(`${words}: not saved here`); continue; }
+      const one = single(work, work.claims.findIndex(({ text }) => text.toLowerCase().includes(words)));
+      lines.push(`${one.turns[0].reply}\nPAPERS ${one.sources.map(({ title, year }, index) => `${index + 1} ${title.slice(0, 90)} (${year})`).join(' / ')}\nLINK ${(await RocketShare.link(one)).split('#')[1]}`);
+    }
+    document.getElementById('results').textContent = lines.join('\n\n');
+    return;
+  }
   for (const work of saved.slice(0, Number(new URLSearchParams(location.search).get('count')) || 3)) lines.push(`${work.label}\n${(await RocketShare.link(work)).split('#')[1]}\n${work.turns[0].reply}`);
   if (lines.length) document.getElementById('results').textContent = lines.join('\n\n');
 })();
