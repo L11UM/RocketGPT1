@@ -276,13 +276,20 @@ Use only the document. If it does not contain the answer, say so. When answering
    * Research sends each paper once, next to the newest question. Other work keeps the first turn, which holds the
    * document or code, and the latest two.
    */
-  function buildMessages(target, ask, prompt) {
+  function buildMessages(target, ask, prompt, added) {
     const { turns, sources } = target;
     const research = target.tool === 'research';
     const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
     const messages = [{ role: 'system', content: `${research ? researchPrompt : systemPrompt}\nToday's date is ${today}.` }];
     const add = (role, content) => messages.push({ role, content });
     const size = () => messages.reduce((sum, { content }) => sum + content.length, 0);
+
+    if (research && added) {
+      const earlier = turns[0];
+      const sourcesToSend = RocketResearch.relevantSources(sources, [earlier.reply.split('\n')[0]], added + 4);
+      add('user', RocketResearch.buildFollowUp(prompt, sourcesToSend, requestLimit - size(), earlier));
+      return messages;
+    }
 
     if (research) {
       turns.slice(-2).forEach((turn) => {
@@ -389,14 +396,14 @@ Use only the document. If it does not contain the answer, say so. When answering
     }
   }
 
-  async function addReply(target, pending, ask, prompt, signal) {
+  async function addReply(target, pending, ask, prompt, signal, added = 0) {
     let retried = false;
     for (;;) {
       await waitTurn(signal);
       ui.workingText.textContent = target.sources.length ? `Reading ${target.sources.length} papers…` : 'Thinking…';
       let drawn = 0;
       try {
-        const { reply, cut } = await requestReply(buildMessages(target, ask, prompt), signal, (text) => {
+        const { reply, cut } = await requestReply(buildMessages(target, ask, prompt, added), signal, (text) => {
           ui.workingText.textContent = 'Writing…';
           if (Date.now() - drawn < 90) return;
           drawn = Date.now();
@@ -404,7 +411,7 @@ Use only the document. If it does not contain the answer, say so. When answering
         }, target.sources.length > 0);
         startCooldown();
         const answer = RocketResearch.trimEcho(target.sources.length ? RocketResearch.tidy(reply) : reply, ask);
-        target.turns.push({ ask, prompt, reply: answer, cut });
+        target.turns.push({ ask, prompt, reply: answer, cut, added });
         return;
       } catch (error) {
         if (error.limited) startCooldown();
@@ -711,9 +718,11 @@ Use only the document. If it does not contain the answer, say so. When answering
     perform(ask, async (signal, pending) => {
       let prompt = fullRequests[ask] || ask;
       let searchNote = '';
+      let addedCount = 0;
       if (target.tool === 'research') {
         const { added, note = '' } = isIdea ? { added: [] } : await findMorePapers(target, ask, signal);
         searchNote = note;
+        addedCount = added.length;
         if (added.length) {
           target.sources = [...target.sources, ...added];
           drawPapers(target.sources);
@@ -721,7 +730,7 @@ Use only the document. If it does not contain the answer, say so. When answering
       } else if (!isIdea) {
         prompt += '\n\n(If this asks for a change, return the full updated result. If it is a question, answer it directly.)';
       }
-      await addReply(target, pending, ask, prompt, signal);
+      await addReply(target, pending, ask, prompt, signal, addedCount);
       if (searchNote) target.turns.at(-1).note = searchNote;
     });
   }
@@ -733,7 +742,7 @@ Use only the document. If it does not contain the answer, say so. When answering
     ui.resultThread.lastElementChild.remove();
     perform(last.ask, async (signal, pending) => {
       try {
-        await addReply(target, pending, last.ask, last.prompt, signal);
+        await addReply(target, pending, last.ask, last.prompt, signal, last.added);
       } catch (error) {
         target.turns.push(last);
         throw error;

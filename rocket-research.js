@@ -143,10 +143,10 @@
 
   // Lists every paper within `room` characters, shortening only the longest abstracts when they do not all fit.
   // Author names are left out on purpose: given names, the model writes those instead of the paper numbers.
-  function listPapers(sources, room = Infinity) {
+  function listPapers(sources, room = Infinity, newestFirst = false) {
     let longest = maxAbstract;
     const write = () => sources.map((source, index) => source
-      && `[${index + 1}] ${source.title} (${[source.year, source.type].filter(Boolean).join(', ')})\n${clip(source.abstract, longest)}`).filter(Boolean).join('\n\n');
+      && `[${index + 1}] ${source.title} (${[source.year, source.type].filter(Boolean).join(', ')})\n${clip(source.abstract, longest)}`).filter(Boolean)[newestFirst ? 'reverse' : 'slice']().join('\n\n');
     let list = write();
     while (list.length > room && longest > 300) {
       longest -= 50;
@@ -199,14 +199,17 @@ Fill in this shape, keeping both headings and the line breaks. Replace everythin
     return sources.map((source, index) => (keep.has(index + 1) ? source : null));
   }
 
-  function buildFollowUp(request, sources, room = Infinity) {
+  // `earlier` is passed when the follow-up brought in new papers: only the gist, since given a whole earlier answer
+  // a small model repeats it.
+  function buildFollowUp(request, sources, room = Infinity, earlier = null) {
+    const context = earlier ? `Earlier question: ${clip(earlier.ask, 400)}\nAlready answered: ${clip(earlier.reply.split('\n')[0], 400)}\n\n` : '';
     return `Papers:
-${listPapers(sources, room - request.length - 1200)}
+${listPapers(sources, room - request.length - context.length - 1400, Boolean(earlier))}
 
 End of papers.
 
-Follow-up: ${request}
-
+${context}Follow-up: ${request}
+${earlier ? `\nAnswer only the follow-up, starting from what is new in it. Do not repeat the earlier answer. If the papers only partly cover the people or thing asked about, say which part.\n` : ''}
 Answer the follow-up using only the abstracts above, and mainly the ones closest to it.
 
 Rules:

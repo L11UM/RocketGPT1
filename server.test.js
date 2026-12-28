@@ -294,3 +294,11 @@ test('findings run together in one bullet are split', () => {
   assert.equal(research.tidy('- Trial one found gains [1]. A review agreed [2, 3]. Another did not [4].'), '- Trial one found gains [1].\n- A review agreed [2, 3].\n- Another did not [4].');
   assert.equal(research.tidy('Gains were seen [1]. They lasted [2].'), 'Gains were seen [1]. They lasted [2].');
 });
+
+test('a follow-up with new papers sends the gist of the earlier answer and lists the new papers first', () => {
+  const papers = Array.from({ length: 6 }, (_, index) => ({ title: `Paper ${index + 1}`, year: 2024, abstract: 'Text.' }));
+  const prompt = research.buildFollowUp('What about nurses?', papers, 9000, { ask: 'Does it work?', reply: 'Yes, mostly [1].\n\n- A long finding [2].' });
+  assert.ok(prompt.indexOf('[6] Paper 6') < prompt.indexOf('[1] Paper 1'));
+  assert.match(prompt, /Already answered: Yes, mostly/);
+  assert.doesNotMatch(prompt, /A long finding/);
+});
