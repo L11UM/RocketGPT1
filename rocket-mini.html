@@ -48,10 +48,11 @@
         <p class="hint">Choose the Rocket Mini file you trained, or any chat model ending in .gguf.</p>
         <h2>No file yet? Start with an open model</h2>
         <p class="hint">These are the Qwen models Rocket Mini is trained from, downloaded once from Hugging Face. Use Wi-Fi.</p>
-        <div class="starters">
-          <button class="button button-quiet" type="button" data-model="2b">Get Qwen3.5 2B <span>1.3 GB</span></button>
-          <button class="button button-quiet" type="button" data-model="4b">Get Qwen3.5 4B, smarter <span>2.7 GB</span></button>
-        </div>
+        <ul class="starters">
+          <li><button class="button button-quiet" type="button" data-model="4b">Get Qwen3.5 4B</button> Best answers. 2.7 GB, for a recent phone or laptop.</li>
+          <li><button class="button button-quiet" type="button" data-model="2b">Get Qwen3.5 2B</button> Faster and lighter. 1.3 GB.</li>
+          <li><button class="button button-quiet" type="button" data-model="0.8b">Get Qwen3.5 0.8B</button> For older phones, or a quick try. 0.5 GB.</li>
+        </ul>
       </div>
       <div class="progress" id="progress" hidden>
         <p id="progressText" role="status"></p>

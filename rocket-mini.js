@@ -4,9 +4,11 @@ import { choose, messagesFor, split } from './rocket-mini-core.mjs';
 const ui = Object.fromEntries([...document.querySelectorAll('[id]')].map((node) => [node.id, node]));
 const megabyte = 1024 * 1024;
 const segment = 32 * megabyte;
+// Fixed versions, so the size below always matches the file.
 const models = {
-  '2b': { name: 'Qwen3.5 2B', size: 1280835840, url: 'https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/main/Qwen3.5-2B-Q4_K_M.gguf' },
-  '4b': { name: 'Qwen3.5 4B', size: 2740937888, url: 'https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/main/Qwen3.5-4B-Q4_K_M.gguf' }
+  '4b': { name: 'Qwen3.5 4B', size: 2740937888, url: 'https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf' },
+  '2b': { name: 'Qwen3.5 2B', size: 1280835840, url: 'https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/f6d5376be1edb4d416d56da11e5397a961aca8ae/Qwen3.5-2B-Q4_K_M.gguf' },
+  '0.8b': { name: 'Qwen3.5 0.8B', size: 532517120, url: 'https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/6ab461498e2023f6e3c1baea90a8f0fe38ab64d0/Qwen3.5-0.8B-Q4_K_M.gguf' }
 };
 let engine;
 let model;
