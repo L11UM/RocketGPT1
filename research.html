@@ -69,11 +69,11 @@
       <div class="bench-fields">
         <div>
           <label for="benchClaim">Claim</label>
-          <textarea id="benchClaim" rows="5" maxlength="400" required>Drinking coffee stunts children's growth.</textarea>
+          <textarea id="benchClaim" rows="5" maxlength="400" required>The museum opened before 1990.</textarea>
         </div>
         <div>
           <label for="benchPassage">Passage to check it against</label>
-          <textarea id="benchPassage" rows="5" maxlength="3000" required>We followed 300 teenagers for five years. Those who drank coffee every day grew just as tall as those who never drank it.</textarea>
+          <textarea id="benchPassage" rows="5" maxlength="3000" required>The museum opened to the public in the spring of 1994, after three years of building work, and drew 200,000 visitors in its first year.</textarea>
         </div>
       </div>
       <div class="bench-actions">
@@ -84,6 +84,7 @@
       <div class="bench-result" id="benchResult" hidden>
         <p><strong class="verdict" id="benchVerdict"></strong></p>
         <p id="benchWhy"></p>
+        <p id="benchCaveat" hidden></p>
       </div>
       <p class="bench-note">The examples are short passages we wrote for this demo, not quotes from studies.</p>
     </form>
@@ -91,12 +92,28 @@
     <section class="split" aria-labelledby="score-title">
       <div>
         <h2 id="score-title">How often it is right</h2>
-        <p>We scored RocketCheck on claims it never saw in training. The hard part is telling whether evidence truly supports a claim, so that is what this chart shows.</p>
-        <p>Guessing gets 50%. Rocket 2.0's older check compares numbers and words. It was built to catch made-up figures and unrelated citations, and it can't read meaning, so it scores close to guessing here.</p>
+        <p>We scored RocketCheck on questions kept out of training. Each one asks whether the evidence really supports a claim.</p>
+        <p>Rocket 2.0 already had a simpler check that matches numbers and words. It was built to catch made-up figures and unrelated citations, not to read meaning.</p>
+        <p>RocketCheck is much better on short evidence. On long passages the two are nearly even.</p>
       </div>
       <figure class="scores">
         <figcaption>Telling supported claims from the rest, balanced accuracy</figcaption>
-        <!--SCORES-->
+        <div class="score-group">
+          <h3>Health claims, 1,823 questions</h3>
+          <div class="score score-ours"><span>RocketCheck</span><span class="score-track"><span style="width: 77%"></span></span><b>77%</b></div>
+          <div class="score"><span>Word matching</span><span class="score-track"><span style="width: 51%"></span></span><b>51%</b></div>
+        </div>
+        <div class="score-group">
+          <h3>General facts, 3,000 questions</h3>
+          <div class="score score-ours"><span>RocketCheck</span><span class="score-track"><span style="width: 75%"></span></span><b>75%</b></div>
+          <div class="score"><span>Word matching</span><span class="score-track"><span style="width: 58%"></span></span><b>58%</b></div>
+        </div>
+        <div class="score-group">
+          <h3>Long Wikipedia passages, 400 questions</h3>
+          <div class="score score-ours"><span>RocketCheck</span><span class="score-track"><span style="width: 75%"></span></span><b>75%</b></div>
+          <div class="score"><span>Word matching</span><span class="score-track"><span style="width: 73%"></span></span><b>73%</b></div>
+        </div>
+        <p class="score-key">The vertical line marks 50%, the score for guessing.</p>
       </figure>
     </section>
 
@@ -105,7 +122,11 @@
         <h2 id="limits-title">Where it goes wrong</h2>
       </div>
       <ul class="plain">
-        <!--LIMITS-->
+        <li>It is wrong often enough that you should still open the source. Choosing between all three answers, it gets 73% right on health claims and 68% on general facts.</li>
+        <li>It is least reliable when it says a passage disputes a claim. That is right about two times in three.</li>
+        <li>It reads two sentences at a time, so it can miss a point that is spread across a passage.</li>
+        <li>It judges whether the evidence backs a claim, not whether the claim is true. Weak evidence can still back a false claim.</li>
+        <li>Most of the health claims it learned from were about COVID-19, and all of its examples were in English.</li>
       </ul>
     </section>
 

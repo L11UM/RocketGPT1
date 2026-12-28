@@ -9,7 +9,7 @@ const unknown = 100;
 export const maxTokens = 224;
 
 /* The thresholds come from the validation set, not the test set. See RocketCheck/evaluate.py. */
-export const thresholds = { supports: 0.5, refutes: 0.5 };
+export const thresholds = { supports: 0.4, refutes: 0.4 };
 
 export function createTokenizer(vocabularyText) {
   const vocabulary = new Map(vocabularyText.split('\n').map((token, index) => [token, index]));

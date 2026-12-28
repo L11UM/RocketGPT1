@@ -1,0 +1,11 @@
+RocketCheck 1
+Copyright 2026 RocketGPT. Licensed under Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0).
+https://creativecommons.org/licenses/by-sa/4.0/
+
+It is a changed and retrained version of all-MiniLM-L6-v2 by Sentence Transformers, licensed under Apache 2.0.
+vocab.txt comes unchanged from that model.
+https://www.apache.org/licenses/LICENSE-2.0
+
+Trained on:
+- HealthVer by Mourad Sarrouti, Asma Ben Abacha, Yassine Mrabet and Dina Demner-Fushman (2021), CC BY 4.0
+- VitaminC by Tal Schuster, Adam Fisch and Regina Barzilay (2021), CC BY-SA 3.0, which includes text from Wikipedia
