@@ -186,9 +186,9 @@ ${list}
 
 Rules:
 - Supported: the abstracts back the whole claim, including its size and who it applies to.
-- Mixed: papers disagree, or they back only part of the claim or a weaker version of it.
-- Contradicted: the abstracts found the opposite.
-- Not enough evidence: the abstracts do not test the claim. Choose this whenever you are unsure.
+- Contradicted: the abstracts looked for what the claim says and found no such link or effect, or found the opposite. If a claim says one thing causes another and every study found no link, that is Contradicted.
+- Mixed: at least one abstract backs the claim and at least one goes against it, or they back only part of the claim. If every abstract you cite points the same way, never choose Mixed.
+- Not enough evidence: the abstracts do not test the claim, or you are unsure.
 - Say what the papers found and in whom, in plain words, and end with the paper numbers in square brackets.
 
 Answer with exactly one numbered line per claim, in this shape:
