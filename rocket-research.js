@@ -188,7 +188,7 @@
     const list = claims.map(({ text, papers }, index) => `${index + 1}. ${text}\n   Papers found for it: ${papers.length ? papers.map((number) => `[${number}]`).join(' ') : 'none'}`).join('\n');
     const about = (index) => claims.filter(({ papers }) => papers.includes(index + 1)).map(({ text }) => text).join(' ');
     return `Papers:
-${listPapers(sources, room - list.length - 1700, false, (abstract, length, index) => gist(abstract, about(index), length))}
+${listPapers(sources, room - list.length - 2100, false, (abstract, length, index) => gist(abstract, about(index), length))}
 
 End of papers.
 
@@ -198,10 +198,12 @@ Claims:
 ${list}
 
 Rules:
-- Supported: the abstracts back the whole claim, including its size and who it applies to.
-- Contradicted: the abstracts looked for what the claim says and found no such link or effect, or found the opposite. If a claim says one thing causes another and every study found no link, that is Contradicted.
-- Mixed: at least one abstract backs the claim and at least one goes against it, or they back only part of the claim. If every abstract you cite points the same way, never choose Mixed.
-- Not enough evidence: the abstracts do not test the claim, or you are unsure.
+- Weigh all the papers found for a claim together. Reviews of many studies and large trials count for more than one small or old study.
+- Supported: most of the evidence backs the claim, for the people and the size it names.
+- Contradicted: the claim was tested and most of the evidence found no such effect or link, or found the opposite. This holds even when the authors ask for more research, or when one small study or subgroup differed.
+- Mixed: there is good evidence on both sides, or one part of the claim is right and another part is wrong.
+- Not enough evidence: no abstract tests the claim.
+- Judge only what the claim says. A finding about a different outcome, group or product does not change the verdict.
 - Say what the papers found and in whom, in plain words, and end with the paper numbers in square brackets.
 
 Answer with exactly one numbered line per claim, in this shape:
