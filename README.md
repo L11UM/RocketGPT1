@@ -25,6 +25,8 @@ Open [http://localhost:8000/](http://localhost:8000/) for the homepage. Direct A
 - `assets/fonts/` — Schibsted Grotesk (SIL Open Font License).
 
 When the header or footer changes, update each page and the template in `scripts/publish_daily_blog.py`, then regenerate the story pages.
+
+- `404.html` — shown by GitHub Pages for missing addresses.
 - `MakingGPT/` — experimental model training code and instructions; not currently linked from the public site while model training is in progress.
 - `nall-e.html`, `nall-e.css`, and `nall-e.js` — NALL-E image generation and its temporary gallery.
 - `blog.html`, `blog.css`, `blog.js`, and `blog/posts.json` — blog archive and story pages.
@@ -45,7 +47,7 @@ The showcase-only merchandise preview is at `store.html`. It displays concept ar
 
 Rocket 2.0 has one request box with four modes: ask or write, research, code (write, fix, explain, or improve it), and document (text or a PDF). Replies appear as they are written. Any result can be refined with follow-ups, copied, or downloaded. The last 20 results are saved in the visitor's browser only.
 
-The research tool sends the question to [OpenAlex](https://openalex.org), a free index of published papers, and gives the model up to ten abstracts to answer from. Typed follow-ups search for more papers. Citations to papers that were not provided are removed. The page then compares the numbers and words in each point with the abstracts it cites, and flags points that have no source or do not match. That check cannot judge meaning, and the model reads abstracts, not full papers. OpenAlex allows about 100 searches per visitor per day without a key. The provider's rate limit allows about one response per public IP every 45 seconds.
+The research tool sends the question to [OpenAlex](https://openalex.org), a free index of published papers, and gives the model up to ten abstracts to answer from. Typed follow-ups search for more papers. When its search by meaning is busy, a keyword search stands in. Each request is kept under 18,000 characters and shrinks if the AI service still says it is too large. Citations to papers that were not provided are removed. The page then compares the numbers and words in each point with the abstracts it cites, and flags points that have no source or do not match. That check cannot judge meaning, and the model reads abstracts, not full papers. OpenAlex allows about 100 searches per visitor per day without a key. The provider's rate limit allows about one response per public IP every 45 seconds.
 
 `nall-e.html` is RocketGPT's NALL-E text-to-image experience. It sends prompts directly from the browser to Pollinations' public image service and displays a downloadable result; no OpenAI key, Render image endpoint, or owner account is required. The provider controls availability and may rate-limit or reject requests. Prompts are sent to Pollinations, so users should not enter sensitive information. NALL-E uses a third-party image service rather than a model trained from scratch by RocketGPT.
 

@@ -302,3 +302,11 @@ test('a follow-up with new papers sends the gist of the earlier answer and lists
   assert.match(prompt, /Already answered: Yes, mostly/);
   assert.doesNotMatch(prompt, /A long finding/);
 });
+
+test('saying that the papers leave something out is not flagged, but a claim about it is', () => {
+  const paper = { title: 'Napping in crews', year: 2018, abstract: 'Scheduled napping reduced sleepiness in emergency medical services personnel during shifts.' };
+  assert.equal(research.checkPoint('These papers do not mention EMT by name.', []).status, 'ok');
+  assert.equal(research.checkPoint('However, these studies do not address EMTs, though napping reduced sleepiness.', [paper]).status, 'ok');
+  assert.equal(research.checkPoint('Napping reduced sleepiness in EMTs during shifts.', [paper]).status, 'check');
+  assert.equal(research.checkPoint('Napping helps.', []).status, 'unsourced');
+});

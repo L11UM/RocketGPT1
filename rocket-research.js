@@ -88,7 +88,7 @@
   // Small models skip a general warning, so the gap is found here and stated outright.
   function namesNote(question, sources) {
     const names = missingNames(question, sources).join(' or ');
-    return names ? `\n\nImportant: none of the papers mention ${names}. Your first sentence must be: "None of these papers studied ${names}." Do not say that anything works for ${names}.` : '';
+    return names ? `\n\nImportant: none of the papers mention ${names}. Your first sentence must be: "These papers do not mention ${names} by name." Then say what the closest papers found and exactly whom they studied. Do not claim a result for ${names}.` : '';
   }
 
   // Datasets, corrections and trial registrations have abstracts but no findings.
@@ -233,7 +233,13 @@ Fill in this shape, keeping the line breaks. Replace everything in angle bracket
    * Compares one sentence with the abstracts it cites. This catches invented figures and unrelated citations by
    * matching numbers and words. It cannot tell whether the meaning is right.
    */
+  // Saying that the papers leave something out needs no source of its own.
+  const statesGap = (text) => /^(these|the) (papers|studies|abstracts) do not mention\b/i.test(text.trim())
+    || /\b(papers|studies|abstracts|trials|reviews?)\b[^.]*\b(do|does|did) not (specifically )?(mention|address|study|cover|include)\b/i.test(text);
+
   function checkPoint(text, cited) {
+    const gap = statesGap(text);
+    if (gap && !cited.length) return { status: 'ok', reason: '' };
     if (!cited.length) return { status: 'unsourced', reason: 'No paper is linked to this point.' };
     const evidence = cited.map((source) => `${source.title} ${source.year || ''} ${source.abstract}`).join(' ');
     const known = new Set(numbersIn(evidence));
@@ -242,7 +248,7 @@ Fill in this shape, keeping the line breaks. Replace everything in angle bracket
       return { status: 'check', reason: `${missing.join(', ')} ${missing.length > 1 ? 'are' : 'is'} not in the linked abstract${cited.length > 1 ? 's' : ''}.` };
     }
     const unnamed = missingNames(text, cited);
-    if (unnamed.length && !/^None of these papers studied/i.test(text.trim())) {
+    if (unnamed.length && !gap) {
       return { status: 'check', reason: `The linked abstract${cited.length > 1 ? 's do' : ' does'} not mention ${unnamed.join(' or ')}.` };
     }
     const words = [...new Set((text.match(/\p{L}{5,}/gu) || []).filter((word) => !stopwords.has(word.toLowerCase())).map(root))];
