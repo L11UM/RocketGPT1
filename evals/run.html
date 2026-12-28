@@ -20,15 +20,19 @@ const until = async (test, seconds) => {
   return null;
 };
 
+const asked = new URLSearchParams(location.search);
+// Another version of the site on the same address, to compare them on the same claims.
+const home = /^\/[\w./-]+\/$/.test(asked.get('site') || '') ? asked.get('site') : '../';
+
 async function checkGroup(group) {
   const params = new URLSearchParams({ tool: 'check', launch: '1', prompt: group.map(({ text }) => text).join(' ') });
-  site.src = `../rocketgpt.html?${params}`;
+  site.src = `${home}rocketgpt.html?${params}`;
   await new Promise((done) => { site.onload = done; });
   const page = () => site.contentDocument;
   const done = await until(() => page().querySelector('.turn-actions') || (!page().querySelector('#runError')?.hidden && page().querySelector('#runError')), 200);
   if (!done || done.id === 'runError') return { error: done?.innerText || 'timed out' };
-  const button = [...page().querySelectorAll('button')].find((item) => item.textContent === 'Get a second opinion');
-  button?.click();
+  const button = !asked.has('quick') && [...page().querySelectorAll('button')].find((item) => item.textContent === 'Get a second opinion');
+  if (button) button.click();
   if (button) await until(() => page().querySelector('.second-opinion'), 90);
   const sections = [...page().querySelectorAll('#resultThread h3')].map((heading) => {
     const part = [];
@@ -39,8 +43,7 @@ async function checkGroup(group) {
 }
 
 (async () => {
-  const asked = new URLSearchParams(location.search);
-  const claims = await (await fetch(asked.get('set') === '2' ? 'claims-2.json' : 'claims.json')).json();
+  const claims = await (await fetch(/^[23]$/.test(asked.get('set') || '') ? `claims-${asked.get('set')}.json` : 'claims.json')).json();
   const size = Number(asked.get('size')) || 4;
   const rows = [];
   for (let at = Number(asked.get('from')) || 0; at < Math.min(claims.length, Number(asked.get('to')) || Infinity); at += size) {
