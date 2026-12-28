@@ -102,7 +102,7 @@
 .second-opinion { margin-top: 6px; color: var(--muted); font-size: 14px; line-height: 1.5; }
 .turn-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-top: 14px; }
 .share-answer { min-height: 38px; padding: 0 16px; font-size: 14px; }
-.shared-intro { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; margin-top: 20px; padding: 14px 16px; border-radius: 12px; background: var(--soft); }
+.shared-intro { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; margin-top: 20px; padding: 14px 16px; border-radius: 12px; background: var(--surface); }
 .shared-intro p { max-width: 60ch; font-size: 15px; line-height: 1.5; }
 .shared-intro .button { flex: none; }
 .working { margin-top: 22px; }
@@ -156,4 +156,5 @@
   .send { padding: 0 18px; }
   .wait-note { font-size: 13px; }
   .reply { font-size: 16px; }
+  .shared-intro { align-items: stretch; flex-direction: column; }
 }

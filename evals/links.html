@@ -28,6 +28,12 @@ const single = (work, at) => {
       const work = saved.find((item) => item.claims?.some(({ text }) => text.toLowerCase().includes(words)));
       if (!work) { lines.push(`${words}: not saved here`); continue; }
       const one = single(work, work.claims.findIndex(({ text }) => text.toLowerCase().includes(words)));
+      if (new URLSearchParams(location.search).has('data')) {
+        const data = [one.label, one.turns[0].reply.split('\n\n').slice(1).join(' '), ...one.sources.map(({ id, title, authors, year, venue, url }) => [id, title, authors, year, venue, url].join('|'))].join('\n');
+        const sum = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(data)))].slice(0, 4).map((byte) => byte.toString(16).padStart(2, '0')).join('');
+        lines.push(`${data}\nSUM ${sum}`);
+        continue;
+      }
       lines.push(`${one.turns[0].reply}\nPAPERS ${one.sources.map(({ title, year }, index) => `${index + 1} ${title.slice(0, 90)} (${year})`).join(' / ')}\nLINK ${(await RocketShare.link(one)).split('#')[1]}`);
     }
     document.getElementById('results').textContent = lines.join('\n\n');

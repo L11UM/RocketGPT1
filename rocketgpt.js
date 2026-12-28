@@ -579,7 +579,7 @@ Use only the document. If it does not contain the answer, say so. When answering
 
   /* Reads every point against the abstracts it cites and, for a claim check, each claim against its own papers. */
   async function secondOpinion(target, turn, index, button) {
-    const content = ui.resultThread.children[index]?.querySelector('.reply');
+    const content = ui.resultThread.querySelectorAll('.turn')[index]?.querySelector('.reply');
     if (!content || run) return;
     const claims = judgesClaims && !index && target.claims ? target.claims : [];
     const points = [];
