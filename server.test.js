@@ -237,3 +237,8 @@ test('follow-up papers keep counting from the papers already listed', () => {
   const paper = { title: 'Later paper', authors: 'A. Author', year: 2026, type: 'article', abstract: 'Text.' };
   assert.match(research.listPapers([paper], 11), /^\[11\] Later paper/);
 });
+
+test('tidy strips leftover template brackets, also while a sentence is still arriving', () => {
+  assert.equal(research.tidy('<Results are mixed.> [1]\n\n- <One trial found gains> [2]\n- p < 0.05 [3]'), 'Results are mixed. [1]\n\n- One trial found gains [2]\n- p < 0.05 [3]');
+  assert.equal(research.tidy('<Results are'), 'Results are');
+});

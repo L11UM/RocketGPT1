@@ -110,7 +110,7 @@ Answer this research question using only the paper abstracts above.
 Question: ${question}
 
 Rules:
-- Every sentence ends with the number of its paper in square brackets. Use two numbers when two papers agree.
+- Every sentence ends with the number of its paper in square brackets. Use two or three numbers when papers agree, never more than three.
 - Say what kind of study it is instead of naming its authors or title.
 - Use only facts and numbers that are in these abstracts, exactly as given.
 - Give both sides when papers disagree. If the papers do not answer the question, say so in the first sentence.
@@ -163,6 +163,9 @@ Fill in this shape, keeping both headings and the line breaks. Replace everythin
     ].filter(Boolean).join(' ')}`).join('\n');
   }
 
+  /* Removes the template's angle brackets when the model leaves them around a sentence. */
+  const tidy = (text) => text.replace(/(^|\n)([-*]\s+)?<(?=[\p{Lu}\d])([^<>\n]*)(?:>|(?=\n|$))/gu, '$1$2$3');
+
   /* Drops the question when the model repeats it before answering. */
   function trimEcho(answer, question) {
     const [first, ...rest] = answer.split('\n');
@@ -170,5 +173,5 @@ Fill in this shape, keeping both headings and the line breaks. Replace everythin
     return rest.length && bare(first) === bare(question) ? rest.join('\n').trim() : answer;
   }
 
-  return { trimEcho, buildPrompt, buildUrls, checkPoint, listPapers, findSources, formatReferences, keywords, pickSources, readAbstract };
+  return { tidy, trimEcho, buildPrompt, buildUrls, checkPoint, listPapers, findSources, formatReferences, keywords, pickSources, readAbstract };
 });

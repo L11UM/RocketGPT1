@@ -364,10 +364,11 @@ Use only the document. If it does not contain the answer, say so. When answering
           ui.workingText.textContent = 'Writing…';
           if (Date.now() - drawn < 90) return;
           drawn = Date.now();
-          keepInView(() => drawReply(pending.content, text, target.sources));
+          keepInView(() => drawReply(pending.content, target.sources.length ? RocketResearch.tidy(text) : text, target.sources));
         }, target.sources.length > 0);
         startCooldown();
-        target.turns.push({ ask, prompt, reply: RocketResearch.trimEcho(reply, ask), cut });
+        const answer = RocketResearch.trimEcho(target.sources.length ? RocketResearch.tidy(reply) : reply, ask);
+        target.turns.push({ ask, prompt, reply: answer, cut });
         return;
       } catch (error) {
         if (error.limited) startCooldown();
