@@ -109,19 +109,28 @@ End of papers.
 Answer this research question using only the paper abstracts above.
 Question: ${question}
 
-Write all three parts, in this order:
-1. A direct answer in two sentences, with no heading. Do not repeat the question.
-2. The heading "## What the papers found", then three to five bullets. Each bullet is one or two sentences about one finding. If papers agree, put them in one bullet with both numbers.
-3. The heading "## Where the evidence is weak", then one to three bullets of one sentence each, on disagreements, gaps or limits stated in the abstracts.
-
 Rules:
-- Every sentence ends with the number of its paper in square brackets, in the form [n], or [n][n] for two papers. This includes the direct answer and the last part. A sentence without a number will be marked as unsupported.
+- Every sentence ends with the number of its paper in square brackets. Use two numbers when two papers agree.
 - Say what kind of study it is instead of naming its authors or title.
 - Use only facts and numbers that are in these abstracts, exactly as given.
-- Skip papers that do not bear on the question. If the papers do not answer it, say so plainly in the first sentence.
-- Use plain language a non-specialist can follow, and explain any technical term you cannot avoid.
+- Give both sides when papers disagree. If the papers do not answer the question, say so in the first sentence.
+- Skip papers that do not bear on the question.
+- Use plain language, and explain any technical term you cannot avoid.
 
-Before you finish, check that every sentence ends with a paper number.`;
+Fill in this shape, keeping both headings and the line breaks. Replace everything in angle brackets, and use three to five findings and two or three limits:
+
+<direct answer in two sentences> [n]
+
+## What the papers found
+
+- <one finding in one or two sentences> [n]
+- <a different finding> [n]
+- <a finding that points the other way, if there is one> [n]
+
+## Where the evidence is weak
+
+- <a gap, limit or disagreement stated in the abstracts, in one sentence> [n]
+- <another limit> [n]`;
   }
 
   const root = (word) => word.toLowerCase().slice(0, 6);
