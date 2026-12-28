@@ -10,7 +10,7 @@
   const fields = 'id,doi,title,publication_year,authorships,primary_location,open_access,cited_by_count,type,abstract_inverted_index';
   const maxSources = 10;
   const maxAbstract = 2400;
-  const stopwords = new Set(('a an and are as at be been by can could did do does for from get give good had has have help how i if in into is it its make makes many may me might more most much my need of on or our people really should so some tell than that the their them there these they thing things this to use was we were what when where which who why will with would you your best better about affect effect effects').split(' '));
+  const stopwords = new Set(('a an and are as at be been by can could did do does for from get give good had has have help how i if in into is it its make makes many may me might more most much my need of on or our people really should so some tell than that the their them there these they thing things this to use was we were what when where which who why will with would you your best better about affect effect effects improve increase reduce cause like itself study studies research find found evidence any actually').split(' '));
 
   function keywords(question) {
     const words = question.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{N}-]*/gu) || [];
@@ -43,16 +43,29 @@
     };
   }
 
-  function buildUrls(question, { since, reviews } = {}) {
+  // The first search goes by meaning. The others match keywords, for when that one is busy or finds little.
+  // A follow-up passes `topic`, the question the conversation started with, to stay on the subject.
+  function buildUrls(question, { since, reviews, topic } = {}) {
     const filters = ['has_abstract:true', 'is_retracted:false'];
     if (since) filters.push(`publication_year:${since}-${new Date().getFullYear() + 1}`);
     if (reviews) filters.push('type:review');
     const build = (parameters, extra = []) => `${endpoint}?${new URLSearchParams({
       ...parameters, filter: [...filters, ...extra].join(','), 'per-page': '20', select: fields
     })}`;
+    const byKeyword = (query) => build({}, [`title_and_abstract.search:${query}`]);
+    const words = keywords(question);
+    if (topic) {
+      const subject = keywords(topic).slice(0, 2);
+      const fresh = words.filter((word) => !subject.includes(word));
+      return [
+        build({ 'search.semantic': followUpQuery(question, topic) }),
+        byKeyword([fresh.length ? `(${fresh.join(' OR ')})` : '', ...subject].filter(Boolean).join(' AND '))
+      ];
+    }
     return [
       build({ 'search.semantic': question.slice(0, 600) }),
-      build({}, [`title_and_abstract.search:${keywords(question).join(' ')}`])
+      byKeyword(words.join(' ')),
+      byKeyword(words.join(' OR '))
     ];
   }
 
@@ -64,7 +77,7 @@
   /* Finds short forms, such as CPR, that the papers neither use nor write out in full. */
   function missingNames(text, sources) {
     const evidence = sources.filter(Boolean).map((source) => `${source.title} ${source.abstract}`).join('\n').toLowerCase();
-    return [...new Set(text.match(/\b[A-Z]{3,6}\b/g) || [])].filter((name) => {
+    return [...new Set(text.match(/\b[A-Z]{3,6}(?=s?\b)/g) || [])].filter((name) => {
       const [first, ...rest] = name.toLowerCase();
       const last = rest.pop();
       const middle = rest.map((letter) => `(?:[a-z]*[\\s,-]+|[a-z]{4,})${letter}`).join('');

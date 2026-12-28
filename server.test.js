@@ -277,3 +277,9 @@ test('long conversations keep the newest and the cited papers, with their number
   assert.match(research.buildFollowUp('And now?', kept), /\[24\] Paper 24/);
   assert.doesNotMatch(research.buildFollowUp('And now?', kept), /\[1\] /);
 });
+
+test('when meaning search is busy, a follow-up still searches for the new part within the topic', () => {
+  const [, keyword] = research.buildUrls('What about shift workers like EMTs and nurses?', { topic: 'Does exercise improve sleep quality?' }).map((url) => new URL(url).searchParams.get('filter'));
+  assert.match(keyword, /title_and_abstract\.search:\(shift OR workers OR emts OR nurses\) AND exercise AND sleep$/);
+  assert.deepEqual(research.missingNames('What about EMTs?', [{ title: 'Nurses', abstract: 'Text.' }]), ['EMT']);
+});

@@ -544,10 +544,11 @@ Use only the document. If it does not contain the answer, say so. When answering
       const { article, content } = appendTurn(turn.ask, index);
       drawReply(content, turn.reply, work.sources);
       if (work.sources.length) article.append(reviewReply(content, work.sources));
-      if (!index && work.note) {
+      const noteText = turn.note || (!index && work.note);
+      if (noteText) {
         const note = document.createElement('p');
         note.className = 'review';
-        note.textContent = work.note;
+        note.textContent = noteText;
         article.append(note);
       }
       const actions = document.createElement('div');
@@ -693,11 +694,12 @@ Use only the document. If it does not contain the answer, say so. When answering
     ui.workingText.textContent = 'Looking for more papers…';
     try {
       const known = new Set(target.sources.map((source) => source.url));
-      const found = await RocketResearch.findSources(RocketResearch.followUpQuery(ask, target.label), target.options, signal);
-      return found.filter((source) => !known.has(source.url)).slice(0, 5);
+      const found = await RocketResearch.findSources(ask, { ...target.options, topic: target.label }, signal);
+      return { added: found.filter((source) => !known.has(source.url)).slice(0, 5) };
     } catch (error) {
       if (error.name === 'AbortError') throw error;
-      return []; // The papers already found can still answer the follow-up.
+      // The papers already found may still answer the follow-up, but the reader should know.
+      return { added: [], note: 'The paper search was unavailable just now, so this uses only the papers already found.' };
     }
   }
 
@@ -708,8 +710,10 @@ Use only the document. If it does not contain the answer, say so. When answering
     const isIdea = Boolean(fullRequests[ask]);
     perform(ask, async (signal, pending) => {
       let prompt = fullRequests[ask] || ask;
+      let searchNote = '';
       if (target.tool === 'research') {
-        const added = isIdea ? [] : await findMorePapers(target, ask, signal);
+        const { added, note = '' } = isIdea ? { added: [] } : await findMorePapers(target, ask, signal);
+        searchNote = note;
         if (added.length) {
           target.sources = [...target.sources, ...added];
           drawPapers(target.sources);
@@ -718,6 +722,7 @@ Use only the document. If it does not contain the answer, say so. When answering
         prompt += '\n\n(If this asks for a change, return the full updated result. If it is a question, answer it directly.)';
       }
       await addReply(target, pending, ask, prompt, signal);
+      if (searchNote) target.turns.at(-1).note = searchNote;
     });
   }
 
