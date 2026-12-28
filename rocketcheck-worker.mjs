@@ -1,6 +1,6 @@
 /* Runs RocketCheck away from the page, so reading papers never freezes it. Nothing is sent anywhere. */
 import * as ort from './assets/ort/ort.wasm.min.mjs';
-import { createTokenizer, decide, passages } from './rocketcheck-core.mjs';
+import { createTokenizer, decide, passages, question } from './rocketcheck-core.mjs?v=20261228';
 
 const base = new URL('./', import.meta.url);
 ort.env.wasm.wasmPaths = new URL('assets/ort/', base).href;
@@ -57,7 +57,7 @@ self.addEventListener('message', async ({ data: { id, points } }) => {
         const side = { supports: 0, refutes: 1 }[decide(scores)];
         deciding.push(side === undefined ? '' : chosen[scores.reduce((best, row, at) => (row[side] > scores[best][side] ? at : best), 0)]);
       }
-      results.push({ verdict: decide(perPaper.flat()), papers: perPaper.map(decide), passages: deciding });
+      results.push({ verdict: decide(perPaper.flat()), point: question(perPaper.flat()), papers: perPaper.map(decide), passages: deciding });
       postMessage({ type: 'progress', id, done: results.length, total: points.length });
     }
     postMessage({ type: 'result', id, results });

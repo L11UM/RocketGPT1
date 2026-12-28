@@ -594,7 +594,7 @@ Use only the document. If it does not contain the answer, say so. When answering
       ], (progress) => { button.textContent = progress; });
       // A point without a linked paper is already flagged, so the model has nothing to add there.
       turn.second = {
-        points: results.slice(0, points.length).map(({ verdict }, at) => (points[at].papers.length ? verdict : null)),
+        points: results.slice(0, points.length).map(({ point }, at) => (points[at].papers.length ? point : null)),
         claims: results.slice(points.length).map(({ papers }) => papers)
       };
       if (work === target && !run) drawWork();

@@ -82,3 +82,18 @@ export function decide(scores) {
   if (refutes >= thresholds.refutes) return 'refutes';
   return 'unclear';
 }
+
+/*
+ * A gentler question for points in an answer, which are usually right: is there a reason to doubt this one? "refutes" needs
+ * clear evidence, and "unclear" means the papers say almost nothing like it. RocketCheck/points.py shows how the cutoffs
+ * were chosen: false alarms on correct points fell from 95 to 42 of 175, and 171 of 175 wrong papers are still caught.
+ */
+export const doubt = { supports: 0.2, refutes: 0.7, lead: 0.5 };
+
+export function question(scores) {
+  if (!scores.length) return 'unclear';
+  const supports = Math.max(...scores.map((score) => score[0]));
+  const refutes = Math.max(...scores.map((score) => score[1]));
+  if (refutes >= doubt.refutes && refutes - supports >= doubt.lead) return 'refutes';
+  return supports < doubt.supports ? 'unclear' : 'supports';
+}

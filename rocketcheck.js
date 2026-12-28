@@ -7,7 +7,7 @@
   const waiting = new Map();
 
   function start() {
-    worker = new Worker(new URL('rocketcheck-worker.mjs?v=20261230', document.baseURI), { type: 'module' });
+    worker = new Worker(new URL('rocketcheck-worker.mjs?v=20261228c', document.baseURI), { type: 'module' });
     worker.addEventListener('message', ({ data }) => {
       if (data.type === 'download') {
         waiting.forEach(({ onProgress }) => onProgress(`Getting the model: ${Math.round(data.progress * 100)}%`));

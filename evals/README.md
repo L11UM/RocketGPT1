@@ -14,6 +14,19 @@
 | B: A, but reviews and much-cited papers first, stricter rules | not run | 30 right, 7 unsure, 3 wrong | not run |
 | C: B with five shortened papers per claim, new rules | not run | 33 right, 5 unsure, 2 wrong | 31 right, 9 unsure, 0 wrong |
 
+## RocketCheck 1.1, trained and not released
+
+On 28 December 2026 we retrained RocketCheck on Evidence Inference and our own practice sentences. The work is on the `rocketcheck-1.1` branch.
+
+| | Version 1 (in use) | Version 1.1 |
+| --- | --- | --- |
+| "No effect" studies read as support (PubMedQA, 82) | 39 | **10** |
+| Correct study conclusions called the opposite of their abstract (350) | **70** | 161 |
+| Conclusions matched with the wrong study, accepted anyway (350) | **5** | 55 |
+| Whole claims, alone, with three real papers each (120) | not run | 57 right, 49 unsure, 14 wrong |
+
+The site uses RocketCheck to question points in answers, which is what the second and third rows measure. Better test scores hid that. Next time, train on whole conclusions matched with right and wrong abstracts, and check those two rows first.
+
 What we learned:
 
 - B looked better when we read the paper lists by hand, and was not. Much-cited papers pushed out ones that were on the subject. We put A back.

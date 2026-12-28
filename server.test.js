@@ -351,6 +351,10 @@ test('RocketCheck reads the passages closest to the claim and only decides when 
   assert.equal(decide([[0.03, 0.95, 0.02]]), 'refutes');
   assert.equal(decide([[0.34, 0.33, 0.33]]), 'unclear');
   assert.equal(decide([]), 'unclear');
+  const { question } = await import('./rocketcheck-core.mjs');
+  assert.equal(question([[0.3, 0.45, 0.25]]), 'supports', 'a weak doubt does not question a point');
+  assert.equal(question([[0.05, 0.9, 0.05]]), 'refutes');
+  assert.equal(question([[0.05, 0.1, 0.85]]), 'unclear');
 });
 
 test('the training kit is not served', () => {
