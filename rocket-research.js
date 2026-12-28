@@ -100,14 +100,6 @@
   const byStanding = (works) => works.map((work, index) => ({ work, score: Math.log10((work.cited_by_count || 0) + 1) - index * 0.08 }))
     .sort((a, b) => b.score - a.score).map(({ work }) => work);
 
-  // Searching by meaning ignores quality. Reviews of many studies, and papers others rely on, tell a reader more than one small study.
-  const pooled = /systematic(?:ally)? review|meta-?analy|umbrella review|scoping review|cochrane/i;
-  const byEvidence = (works) => works.map((work, index) => ({
-    work,
-    score: Math.log10((work.cited_by_count || 0) + 1) * 0.5 - index * 0.1
-      + (pooled.test(`${work.title} ${work.primary_location?.source?.display_name}`) ? 1 : work.type === 'review' ? 0.5 : 0)
-  })).sort((a, b) => b.score - a.score).map(({ work }) => work);
-
   function pickSources(works) {
     const seen = new Set();
     return works.map(toSource).filter((source) => {
@@ -131,7 +123,7 @@
             : `The paper index is unavailable right now (HTTP ${response.status}).`);
         }
         const works = (await response.json()).results || [];
-        const found = pickSources(url.includes('search.semantic') ? byEvidence(works) : byStanding(works));
+        const found = pickSources(url.includes('search.semantic') ? works : byStanding(works));
         if (found.length > sources.length) sources = found;
         if (sources.length >= 4) return sources;
       } catch (error) {
@@ -167,11 +159,12 @@
     const lines = text.split(/\n+/).map((line) => line.replace(/^\s*(?:[-*•>#]+|\d+[.)])\s*/, '').replace(/[*_`]+/g, '').replace(/\[\d[\d,\s]*\]|https?:\/\/\S+/g, '').trim());
     const sentences = [...new Set(lines.flatMap(sentencesIn))].filter((sentence) => sentence.length <= 400);
     if (sentences.length <= 1) return sentences.length ? sentences : text.trim() ? [clip(text.trim(), 400)] : [];
+    const effect = /\b(caus|increas|decreas|reduc|improv|prevent|lead|linked|associat|boost|lower|rais|cure|treat|help|harm|kill|protect|affect|damag|predict|makes?|more|less|better|worse|than|faster|doubl)/i;
     const score = (sentence) => {
       const words = sentence.split(/\s+/).length;
-      if (words < 4 || /\?$/.test(sentence)) return 0;
+      if (words < 3 || (words < 4 && !effect.test(sentence)) || /\?$/.test(sentence)) return 0;
       return 1
-        + (/\b(caus|increas|decreas|reduc|improv|prevent|lead|linked|associat|boost|lower|rais|cure|treat|help|harm|kill|protect|affect|damag|makes?|more|less|better|worse|than|faster|doubl)/i.test(sentence) ? 2 : 0)
+        + (effect.test(sentence) ? 2 : 0)
         + (/\d/.test(sentence) ? 1 : 0)
         + (/\b(stud(y|ies)|research|trial|scientists|evidence|percent)\b|%/i.test(sentence) ? 1 : 0)
         - (/\b(I|my|we|our|you should|let me|here'?s|thanks|follow|subscribe|in conclusion|overall)\b/i.test(sentence) ? 1.5 : 0);
@@ -184,9 +177,8 @@
 
   function buildCheck(claims, sources, room = Infinity) {
     const list = claims.map(({ text, papers }, index) => `${index + 1}. ${text}\n   Papers found for it: ${papers.length ? papers.map((number) => `[${number}]`).join(' ') : 'none'}`).join('\n');
-    const about = (index) => claims.filter(({ papers }) => papers.includes(index + 1)).map(({ text }) => text).join(' ');
     return `Papers:
-${listPapers(sources, room - list.length - 2400, false, (abstract, length, index) => gist(abstract, about(index), length))}
+${listPapers(sources, room - list.length - 1500)}
 
 End of papers.
 
@@ -196,12 +188,10 @@ Claims:
 ${list}
 
 Rules:
-- Weigh all the papers found for a claim together. Reviews of many studies and large trials count for more than one small or old study.
-- Supported: most of the evidence backs the claim, for the people and the size it names.
-- Contradicted: the claim was tested and most of the evidence found no such effect or link, or found the opposite. This holds even when the authors ask for more research, or when one small study or subgroup differed.
-- Mixed: there is good evidence on both sides, or one part of the claim is right and another part is wrong.
-- Not enough evidence: no abstract tests the claim.
-- Judge only what the claim says. A finding about a different outcome, group or product does not change the verdict.
+- Supported: the abstracts back the whole claim, including its size and who it applies to.
+- Contradicted: the abstracts looked for what the claim says and found no such link or effect, or found the opposite. If a claim says one thing causes another and every study found no link, that is Contradicted.
+- Mixed: at least one abstract backs the claim and at least one goes against it, or they back only part of the claim. If every abstract you cite points the same way, never choose Mixed.
+- Not enough evidence: the abstracts do not test the claim, or you are unsure.
 - Say what the papers found and in whom, in plain words, and end with the paper numbers in square brackets.
 
 Answer with exactly one numbered line per claim, in this shape:
@@ -240,35 +230,12 @@ Answer with exactly one numbered line per claim, in this shape:
     return `${text.slice(0, head).trimEnd()} […] ${text.slice(text.length - (length - 5 - head)).trimStart()}`;
   }
 
-  /*
-   * Fits an abstract into `length` characters by keeping whole sentences: its conclusion first, then those that report a
-   * result on the claim's subject. A claim check can then weigh more papers in the same space.
-   */
-  function gist(abstract, claim, length) {
-    if (abstract.length <= length) return abstract;
-    const sentences = sentencesIn(abstract);
-    const wanted = keywords(claim).map((word) => word.slice(0, 6));
-    const value = (sentence, index) => (index === sentences.length - 1 ? 4 : 0)
-      + (/\b(conclu|found|results?|showed|significant|associated|evidence|no (?:difference|effect))/i.test(sentence) ? 2 : 0)
-      + wanted.filter((word) => sentence.toLowerCase().includes(word)).length + index / sentences.length;
-    const kept = new Set();
-    let used = 0;
-    sentences.map((sentence, index) => ({ sentence, index, value: value(sentence, index) })).sort((a, b) => b.value - a.value)
-      .forEach(({ sentence, index }) => {
-        if (used + sentence.length + 3 > length) return;
-        kept.add(index);
-        used += sentence.length + 3;
-      });
-    if (used < length / 3) return clip(abstract, length);
-    return sentences.map((sentence, index) => (kept.has(index) ? sentence : '…')).filter((part, index, all) => part !== '…' || all[index - 1] !== '…').join(' ');
-  }
-
   // Lists every paper within `room` characters, shortening only the longest abstracts when they do not all fit.
   // Author names are left out on purpose: given names, the model writes those instead of the paper numbers.
-  function listPapers(sources, room = Infinity, newestFirst = false, shorten = clip) {
+  function listPapers(sources, room = Infinity, newestFirst = false) {
     let longest = maxAbstract;
     const write = () => sources.map((source, index) => source
-      && `[${index + 1}] ${source.title} (${[source.year, source.type].filter(Boolean).join(', ')})\n${shorten(source.abstract, longest, index)}`).filter(Boolean)[newestFirst ? 'reverse' : 'slice']().join('\n\n');
+      && `[${index + 1}] ${source.title} (${[source.year, source.type].filter(Boolean).join(', ')})\n${clip(source.abstract, longest)}`).filter(Boolean)[newestFirst ? 'reverse' : 'slice']().join('\n\n');
     let list = write();
     while (list.length > room && longest > 300) {
       longest -= 50;
@@ -400,5 +367,5 @@ Fill in this shape, keeping the line breaks. Replace everything in angle bracket
     return rest.length && bare(first) === bare(question) ? rest.join('\n').trim() : answer;
   }
 
-  return { loadSources, pickClaims, buildCheck, readVerdicts, verdicts, sentencesIn, tidy, trimEcho, buildPrompt, buildFollowUp, clip, followUpQuery, gist, missingNames, relevantSources, buildUrls, byEvidence, checkPoint, listPapers, findSources, formatReferences, keywords, pickSources, readAbstract };
+  return { loadSources, pickClaims, buildCheck, readVerdicts, verdicts, sentencesIn, tidy, trimEcho, buildPrompt, buildFollowUp, clip, followUpQuery, missingNames, relevantSources, buildUrls, checkPoint, listPapers, findSources, formatReferences, keywords, pickSources, readAbstract };
 });

@@ -820,7 +820,7 @@ Use only the document. If it does not contain the answer, say so. When answering
       if (index) await new Promise((resolve) => { window.setTimeout(resolve, 1100); });
       if (signal.aborted) throw stopped();
       try {
-        const found = (await RocketResearch.findSources(claim.text, {}, signal)).slice(0, target.claims.length > 2 ? 5 : target.claims.length > 1 ? 7 : 10);
+        const found = (await RocketResearch.findSources(claim.text, {}, signal)).slice(0, target.claims.length > 2 ? 3 : target.claims.length > 1 ? 5 : 8);
         claim.papers = found.map((source) => {
           const at = all.findIndex(({ url }) => url === source.url);
           return at < 0 ? all.push(source) : at + 1;

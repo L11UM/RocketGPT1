@@ -244,22 +244,8 @@ test('papers are numbered, and long abstracts are shortened from the middle to f
   assert.ok(research.buildPrompt('Does it last?', papers, 12000).length <= 12000);
 });
 
-test('a review of many studies moves above a small study that matched slightly better', () => {
-  const order = research.byEvidence([
-    { title: 'A small survey', cited_by_count: 3 }, { title: 'A trial', cited_by_count: 40 },
-    { title: 'Magnets for pain: a systematic review and meta-analysis', cited_by_count: 90 }
-  ]).map(({ title }) => title);
-  assert.match(order[0], /meta-analysis/);
-  assert.equal(order.at(-1), 'A small survey');
-});
-
-test('a claim check keeps the conclusion and the sentence on its subject when an abstract is too long', () => {
-  const abstract = `Whether magnets help is unknown. ${'Adults joined at four clinics in one state. '.repeat(20)}Magnetic bracelets did not relieve arthritis pain. Funding came from a grant. In conclusion, they offer no benefit over placebo.`;
-  const short = research.gist(abstract, 'Magnetic bracelets relieve arthritis pain.', 160);
-  assert.ok(short.length <= 170);
-  assert.match(short, /did not relieve arthritis pain/);
-  assert.match(short, /no benefit over placebo/);
-  assert.equal(research.gist('Short one.', 'Anything', 160), 'Short one.');
+test('a three-word claim about an effect is picked, and a three-word remark is not', () => {
+  assert.deepEqual(research.pickClaims('Laetrile cures cancer. That was fun. Statins reduce heart attacks.'), ['Laetrile cures cancer.', 'Statins reduce heart attacks.']);
 });
 
 test('a claim with a dotted abbreviation stays whole', () => {
