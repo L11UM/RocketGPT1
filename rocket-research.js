@@ -98,16 +98,17 @@
     return `Answer the research question using only the paper abstracts below.
 
 Rules:
-- Put the paper's number in square brackets right after every claim, like [2] or [1][4]. Use only the numbers listed.
+- End every sentence that makes a claim, including the opening answer, with the number of the paper it came from, like "Output fell in one trial [2]." Use only the numbers listed.
+- Never start a sentence with a number in brackets or use one as a noun. Write "A survey of small firms found...", not "[3] found...".
 - Do not add facts, examples or numbers that are not in these abstracts.
 - Skip papers that do not bear on the question. If the papers do not answer it, say so plainly in the first sentence.
 - Say what kind of evidence each finding is (trial, review, survey, animal study) when the abstract says so.
 - Use plain language a non-specialist can follow.
 
 Format:
-Start with a direct answer in two or three sentences, with no heading.
+Start with a direct answer in two or three sentences, with no heading. Do not repeat the question.
 ## What the papers found
-Three to six bullets.
+Three to five bullets. Group papers that agree into one bullet instead of giving each paper its own.
 ## Where the evidence is weak
 One to three bullets on disagreements, gaps or limits stated in the abstracts.
 
@@ -147,5 +148,12 @@ ${papers}`;
     ].filter(Boolean).join(' ')}`).join('\n');
   }
 
-  return { buildPrompt, buildUrls, checkCitations, findSources, formatReferences, keywords, pickSources, readAbstract };
+  /* Drops the question when the model repeats it before answering. */
+  function trimEcho(answer, question) {
+    const [first, ...rest] = answer.split('\n');
+    const bare = (text) => text.toLowerCase().replace(/^question:/, '').replace(/[^\p{L}\p{N}]/gu, '');
+    return rest.length && bare(first) === bare(question) ? rest.join('\n').trim() : answer;
+  }
+
+  return { trimEcho, buildPrompt, buildUrls, checkCitations, findSources, formatReferences, keywords, pickSources, readAbstract };
 });

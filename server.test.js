@@ -216,3 +216,8 @@ test('citation check counts unsupported points and citations to papers that were
   const check = research.checkCitations('Yes [1][3].\n\n## What the papers found\n- Faster [2, 4]\n- Range [1-2]\n- Made up [99]\n- No source', 8);
   assert.deepEqual(check, { points: 5, unsupported: 2, invalid: 1, used: [1, 2, 3, 4] });
 });
+
+test('trimEcho removes a repeated question and nothing else', () => {
+  assert.equal(research.trimEcho('**Does it work?**\n\nMostly [1].', 'Does it work?'), 'Mostly [1].');
+  assert.equal(research.trimEcho('Mostly [1].\nMore.', 'Does it work?'), 'Mostly [1].\nMore.');
+});

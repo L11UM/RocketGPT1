@@ -287,7 +287,7 @@
       await waitForCooldown(signal, (seconds) => { elements.resultStatus.textContent = `In line for the free AI service. Starts in ${seconds}s…`; });
       elements.resultStatus.textContent = work.sources?.length ? `Reading ${work.sources.length} papers and writing the answer…` : 'Generating a result…';
       try {
-        const reply = await requestReply(messages, signal);
+        const reply = window.RocketResearch.trimEcho(await requestReply(messages, signal), ask);
         startCooldown(cooldownSeconds);
         work.turns.push({ ask, prompt, reply });
         return;
@@ -484,7 +484,7 @@
     if (!ask || currentRun || !currentWork?.turns.length) return;
     const work = currentWork;
     const rules = work.tool === 'research'
-      ? '\n\nKeep using only the papers already provided, and cite them like [2]. If they do not cover this, say so.'
+      ? '\n\nKeep using only the papers already provided, and end each claim with its paper number, like [2]. If they do not cover this, say so.'
       : '\n\nApply this to your last result and return the full updated result, or answer directly if it is a question.';
     run(async (signal) => {
       await addReply(work, ask, `${ask}${rules}`, signal);
