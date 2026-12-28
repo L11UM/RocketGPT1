@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8" />
+<title>Share links for saved work</title>
+<meta name="robots" content="noindex" />
+<style>body { font: 14px/1.5 system-ui; margin: 20px; } pre { white-space: pre-wrap; word-break: break-all; }</style>
+<pre id="results">No saved work on this address.</pre>
+<script src="../rocket-share.js"></script>
+<script>
+/* Prints the share link for work saved on this address, to make the ready-made examples on the homepage. */
+(async () => {
+  const saved = Object.keys(localStorage).flatMap((key) => {
+    try { return JSON.parse(localStorage.getItem(key)); } catch { return []; }
+  }).filter((work) => work?.turns?.length);
+  const lines = [];
+  for (const work of saved.slice(0, Number(new URLSearchParams(location.search).get('count')) || 3)) lines.push(`${work.label}\n${(await RocketShare.link(work)).split('#')[1]}\n${work.turns[0].reply}`);
+  if (lines.length) document.getElementById('results').textContent = lines.join('\n\n');
+})();
+</script>
+</html>
