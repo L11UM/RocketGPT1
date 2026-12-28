@@ -18,6 +18,7 @@ const MIME_TYPES = {
   '.txt': 'text/plain; charset=utf-8',
   '.wasm': 'application/wasm',
   '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.woff2': 'font/woff2',
   '.xml': 'application/xml; charset=utf-8'
 };
 const PRIVATE_PATHS = new Set(['makinggpt', 'rocketcheck', 'evals', 'node_modules', 'package-lock.json', 'package.json', 'scripts', 'server.js', 'server.test.js']);

@@ -39,8 +39,8 @@ async function checkGroup(group) {
 }
 
 (async () => {
-  const claims = await (await fetch('claims.json')).json();
   const asked = new URLSearchParams(location.search);
+  const claims = await (await fetch(asked.get('set') === '2' ? 'claims-2.json' : 'claims.json')).json();
   const size = Number(asked.get('size')) || 4;
   const rows = [];
   for (let at = Number(asked.get('from')) || 0; at < Math.min(claims.length, Number(asked.get('to')) || Infinity); at += size) {

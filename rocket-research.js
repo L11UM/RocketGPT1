@@ -102,9 +102,9 @@
 
   // Searching by meaning ignores quality. Reviews of many studies, and papers others rely on, tell a reader more than one small study.
   const pooled = /systematic(?:ally)? review|meta-?analy|umbrella review|scoping review|cochrane/i;
-  const byEvidence = (works, drop = 0.1) => works.map((work, index) => ({
+  const byEvidence = (works) => works.map((work, index) => ({
     work,
-    score: Math.log10((work.cited_by_count || 0) + 1) * 0.5 - index * drop
+    score: Math.log10((work.cited_by_count || 0) + 1) * 0.5 - index * 0.1
       + (pooled.test(`${work.title} ${work.primary_location?.source?.display_name}`) ? 1 : work.type === 'review' ? 0.5 : 0)
   })).sort((a, b) => b.score - a.score).map(({ work }) => work);
 
@@ -199,6 +199,8 @@ Rules:
 - Contradicted: the abstracts looked for what the claim says and found no such link or effect, or found the opposite. If a claim says one thing causes another and every study found no link, that is Contradicted.
 - Mixed: at least one abstract backs the claim and at least one goes against it, or they back only part of the claim. If every abstract you cite points the same way, never choose Mixed.
 - Not enough evidence: the abstracts do not test the claim, or you are unsure.
+- Judge only what the claim says. A finding about a different outcome, group or product never changes the verdict, though you may mention it.
+- A review of many studies counts for more than one small study. If reviews conclude that something does not work, choose Contradicted even if one small study disagrees.
 - Say what the papers found and in whom, in plain words, and end with the paper numbers in square brackets.
 
 Answer with exactly one numbered line per claim, in this shape:
