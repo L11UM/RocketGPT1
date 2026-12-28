@@ -100,7 +100,8 @@
 
   function render(container, content, { cite } = {}) {
     container.replaceChildren();
-    const lines = content.replace(/\r\n?/g, '\n').split('\n');
+    const text = cite ? content.replace(/([\]】])\s*,\s*(?=[[【]\d)/g, '$1') : content;
+    const lines = text.replace(/\r\n?/g, '\n').split('\n');
     let paragraph = [];
     let list;
 

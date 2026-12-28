@@ -224,5 +224,7 @@ test('trimEcho removes a repeated question and nothing else', () => {
 
 test('research prompt holds no sample findings that a model could repeat as fact', () => {
   const prompt = research.buildPrompt('Does it work?', [{ title: 'A paper', authors: 'A. Author', year: 2025, type: 'article', abstract: 'Text.' }]);
-  assert.doesNotMatch(prompt.split('Papers:')[0], /\[\d+\]|trial \[|"/);
+  const instructions = prompt.split('End of papers.')[1];
+  assert.match(instructions, /Question: Does it work\?/);
+  assert.doesNotMatch(instructions, /\[\d+\]/);
 });

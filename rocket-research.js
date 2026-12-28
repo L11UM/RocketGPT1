@@ -95,7 +95,19 @@
       const text = source.abstract.length > maxAbstract ? `${source.abstract.slice(0, maxAbstract)}…` : source.abstract;
       return `[${index + 1}] ${source.title} (${[source.authors, source.year, source.type].filter(Boolean).join(', ')})\n${text}`;
     }).join('\n\n');
-    return `Answer the research question using only the paper abstracts below.
+    // The papers come first: small models follow instructions best when they are the last thing they read.
+    return `Papers:
+${papers}
+
+End of papers.
+
+Answer this research question using only the paper abstracts above.
+Question: ${question}
+
+Write all three parts, in this order:
+1. A direct answer in two or three sentences, with no heading. Do not repeat the question.
+2. The heading "## What the papers found", then three to five bullets. Group papers that agree into one bullet instead of giving each paper its own.
+3. The heading "## Where the evidence is weak", then one to three bullets on disagreements, gaps or limits stated in the abstracts.
 
 Rules:
 - End every sentence that makes a claim, including the opening answer, with the bracketed number of the paper it came from. Use only the numbers listed.
@@ -103,19 +115,7 @@ Rules:
 - Do not add facts, examples or numbers that are not in these abstracts.
 - Skip papers that do not bear on the question. If the papers do not answer it, say so plainly in the first sentence.
 - Say what kind of evidence each finding is (trial, review, survey, animal study) when the abstract says so.
-- Use plain language a non-specialist can follow, and explain any technical term you cannot avoid.
-
-Format:
-Start with a direct answer in two or three sentences, with no heading. Do not repeat the question.
-## What the papers found
-Three to five bullets. Group papers that agree into one bullet instead of giving each paper its own.
-## Where the evidence is weak
-One to three bullets on disagreements, gaps or limits stated in the abstracts.
-
-Question: ${question}
-
-Papers:
-${papers}`;
+- Use plain language a non-specialist can follow, and explain any technical term you cannot avoid.`;
   }
 
   /* Counts the points in an answer that link to a listed paper and those that do not. */
