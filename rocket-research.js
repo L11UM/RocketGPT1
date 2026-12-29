@@ -199,6 +199,15 @@ Answer with exactly one numbered line per claim, in this shape:
 1. <Supported, Mixed, Contradicted or Not enough evidence>: <what the papers found, in one or two sentences> [n]`;
   }
 
+  /* Models also cite papers as [1-5], [1; 2] or 【1】. Everything else here expects [1, 2, 3]. Years such as [2010-2015] stay as they are. */
+  const plainCitations = (text) => text.replace(/[[【]\s*(\d[\d,;\s\u2010-\u2015-]*)[\]】]/g, (whole, inside) => {
+    const numbers = inside.replace(/\s*[\u2010-\u2015-]+\s*/g, '-').split(/[,;\s]+/).filter(Boolean).flatMap((part) => {
+      const [from, to = from] = part.split('-').map(Number);
+      return from <= to && to <= 60 ? Array.from({ length: to - from + 1 }, (_, step) => from + step) : [NaN];
+    });
+    return numbers.every(Number.isFinite) ? `[${[...new Set(numbers)].join(', ')}]` : whole;
+  });
+
   /* Turns the model's lines into the final layout. A verdict that names no paper does not count. */
   function readVerdicts(claims, reply) {
     const found = new Map();
@@ -357,7 +366,7 @@ Fill in this shape, keeping the line breaks. Replace everything in angle bracket
 
   /* Removes the template's angle brackets when the model leaves them around a sentence. */
   /* Also gives each finding its own bullet when several are run together. */
-  const tidy = (text) => text.replace(/(^|\n)([-*]\s+)?<(?=[\p{Lu}\d])([^<>\n]*)(?:>|(?=\n|$))/gu, '$1$2$3')
+  const tidy = (text) => plainCitations(text).replace(/(^|\n)([-*]\s+)?<(?=[\p{Lu}\d])([^<>\n]*)(?:>|(?=\n|$))/gu, '$1$2$3')
     .split('\n').map((line) => (/^[-*]\s/.test(line) ? line.replace(/(\[\d[\d,\s]*\]\.?)\s+(?=\p{Lu})/gu, '$1\n- ') : line)).join('\n');
 
   /* Drops the question when the model repeats it before answering. */

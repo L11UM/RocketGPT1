@@ -333,6 +333,14 @@ test('claim check never reports support without a cited paper', () => {
   assert.deepEqual(verdicts, ['Supported', 'Not enough evidence', 'Not enough evidence', 'Contradicted']);
 });
 
+test('papers cited as a range still count, and years are left alone', () => {
+  const read = (mark) => research.readVerdicts([{ text: 'Zinc helps.' }], research.tidy(`1. Supported: it helped ${mark}`));
+  ['[1-5]', '[1\u20135]', '[1 - 5]'].forEach((mark) => assert.match(read(mark), /\*\*Supported\.\*\* it helped \[1, 2, 3, 4, 5\]/));
+  assert.match(read('[1; 3]'), /\[1, 3\]/);
+  assert.match(read('【2】'), /Supported\.\*\* it helped \[2\]/);
+  assert.equal(research.tidy('Between [2010-2015] it rose [1 5].'), 'Between [2010-2015] it rose [1, 5].');
+});
+
 test('RocketCheck splits text into the model\'s words and keeps within its limit', async () => {
   const { createTokenizer, maxTokens } = await import('./rocketcheck-core.mjs');
   const tokenizer = createTokenizer(await fs.readFile(path.join(__dirname, 'assets/rocketcheck/vocab.txt'), 'utf8'));
