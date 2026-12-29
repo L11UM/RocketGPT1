@@ -123,8 +123,9 @@
         <p>We also test the claim check in Rocket 2.0, which uses a much larger AI model from Pollinations and reads papers it finds itself.</p>
       </div>
       <div class="prose">
-        <p>We gave it 120 claims with settled answers, half true and half false. It got 100 right and 5 wrong. On the other 15 it said the evidence was mixed or not enough, or it skipped the claim.</p>
-        <p>It is better at confirming true claims than at catching false ones. It got 59 of the 60 true claims right. All five mistakes were false claims it called supported, such as the idea that teaching to a student’s “learning style” improves learning. Those claims have weak studies on their side, and it found those first.</p>
+        <p>We gave it 160 claims with settled answers, half true and half false. It got 137 right and 2 wrong. On the other 21 it said the evidence was mixed or not enough.</p>
+        <p>It is better at confirming true claims than at catching false ones. It got 79 of the 80 true claims right, and 58 of the 80 false ones. Both mistakes were false claims it called supported, such as testosterone improving memory in older men. Those claims have small positive studies on their side.</p>
+        <p>We tuned it with 120 of these claims in view, so the fairest number is from the last 40, which it had never seen. There it got 33 right, 1 wrong, and was unsure on 6.</p>
         <p>The claims, the test and the versions that did worse are <a href="https://github.com/L11UM/RocketGPT1/tree/main/evals">on GitHub</a>.</p>
       </div>
     </section>
