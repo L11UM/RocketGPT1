@@ -43,7 +43,7 @@ async function checkGroup(group) {
 }
 
 (async () => {
-  const claims = await (await fetch(/^[23]$/.test(asked.get('set') || '') ? `claims-${asked.get('set')}.json` : 'claims.json')).json();
+  const claims = await (await fetch(/^[234]$/.test(asked.get('set') || '') ? `claims-${asked.get('set')}.json` : 'claims.json')).json();
   const size = Number(asked.get('size')) || 4;
   const rows = [];
   for (let at = Number(asked.get('from')) || 0; at < Math.min(claims.length, Number(asked.get('to')) || Infinity); at += size) {

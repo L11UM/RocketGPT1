@@ -1,0 +1,162 @@
+[
+ {
+  "text": "Measles vaccination prevents measles.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Chelation therapy treats autism.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Hand hygiene reduces hospital-acquired infections.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Craniosacral therapy cures migraines.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Mediterranean diets reduce the risk of heart disease.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Ear candling removes earwax.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Cataract surgery improves vision.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Beta-blockers given before major surgery reduce overall deaths.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Prone positioning reduces deaths in severe acute respiratory distress syndrome.",
+  "expect": "Supported"
+ },
+ {
+  "text": "High-dose vitamin C cures cancer.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Antenatal corticosteroids reduce deaths among preterm babies.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Detox foot pads remove toxins from the body.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Physical inactivity increases the risk of early death.",
+  "expect": "Supported"
+ },
+ {
+  "text": "St. John's wort treats attention deficit hyperactivity disorder.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Traffic noise is linked to sleep disturbance.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Knee arthroscopy for meniscal tears works better than exercise therapy in middle-aged adults.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Speech therapy improves language after a stroke.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Iridology can diagnose cancer.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Compression stockings reduce the risk of blood clots on long flights.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Vitamin B supplements slow cognitive decline in healthy older adults.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Tai chi reduces falls in older adults.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Testosterone supplements improve memory in older men.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Restricting alcohol sales hours reduces alcohol-related harm.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Ginkgo biloba relieves tinnitus.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Oral contraceptives lower the risk of ovarian cancer.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Homeopathic remedies prevent ear infections in children.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Marine protected areas increase fish biomass.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Calcium supplements prevent heart attacks.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Sunscreen use lowers the risk of melanoma.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Cough syrup shortens acute cough in children.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Kangaroo mother care reduces deaths in low birth weight babies.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Fluoxetine reduces the core symptoms of autism.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Class size reduction improves early reading achievement.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Baby videos teach infants new words.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Peanut introduction in infancy prevents peanut allergy.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Oxygen therapy improves survival in heart attack patients with normal oxygen levels.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Reading aloud to young children improves their language skills.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Growth mindset interventions produce large gains in academic achievement.",
+  "expect": "Contradicted"
+ },
+ {
+  "text": "Wearing hearing protection reduces noise-induced hearing loss.",
+  "expect": "Supported"
+ },
+ {
+  "text": "Colloidal silver treats infections safely.",
+  "expect": "Contradicted"
+ }
+]
