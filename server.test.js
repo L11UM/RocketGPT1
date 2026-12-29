@@ -244,6 +244,12 @@ test('papers are numbered, and long abstracts are shortened from the middle to f
   assert.ok(research.buildPrompt('Does it last?', papers, 12000).length <= 12000);
 });
 
+test('evidence for a claim is the closest papers plus reviews found further down', () => {
+  const papers = ['One', 'Two', 'Three', 'Four', 'Five: a systematic review', 'Six', 'Seven'].map((title, index) => ({ title, venue: '', type: index === 6 ? 'review' : 'article' }));
+  assert.deepEqual(research.pickEvidence(papers, 3, 2).map(({ title }) => title), ['One', 'Two', 'Three', 'Five: a systematic review', 'Seven']);
+  assert.deepEqual(research.pickEvidence(papers.slice(0, 4), 3, 2).map(({ title }) => title), ['One', 'Two', 'Three', 'Four']);
+});
+
 test('a three-word claim about an effect is picked, and a three-word remark is not', () => {
   assert.deepEqual(research.pickClaims('Laetrile cures cancer. That was fun. Statins reduce heart attacks.'), ['Laetrile cures cancer.', 'Statins reduce heart attacks.']);
 });
