@@ -191,8 +191,7 @@ def generate_article_pages(posts_path: Path, articles_dir: Path) -> None:
   <meta name="twitter:description" content="{summary}" />
   <meta name="twitter:image" content="{SITE_URL}/rocketgpt-share.png?v=20261229" />
   <script src="/site.js?v=20261229"></script>
-  <link rel="preload" href="/assets/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/site.css?v=20261229" />
+  <link rel="stylesheet" href="/site.css?v=20270101" />
   <link rel="stylesheet" href="/blog.css?v=20261229" />
   <title>{title} | RocketGPT Blog</title>
 </head>
