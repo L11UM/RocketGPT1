@@ -1,7 +1,7 @@
 /* Keeps Rocket Mini's own files on the device, so it opens without the internet. The rest of the site is left alone. */
-const store = 'rocket-mini-2';
+const store = 'rocket-mini-3';
 const files = [
-  'rocket-mini.html', 'rocket-mini.css?v=1', 'rocket-mini.js?v=1', 'rocket-mini-core.mjs', 'rocket-mini.webmanifest', 'site.js?v=20261229', 'site.css?v=20270101',
+  'rocket-mini.html', 'rocket-mini.css?v=1', 'rocket-mini.js?v=1', 'rocket-mini-core.mjs', 'rocket-mini.webmanifest', 'site.js?v=20261229', 'site.css?v=20270102', 'assets/fonts/jost-latin-wght-normal.woff2',
   'rocket-render.js?v=20261229', 'rocket-files.js?v=20261229', 'rocketgpt-logo.svg', 'pwa-icon.svg', 'pwa-icon-192.png', 'apple-touch-icon.png',
   'assets/wllama/wllama.min.js', 'assets/pdfjs/pdf.min.mjs', 'assets/pdfjs/pdf.worker.min.mjs'
 ];
