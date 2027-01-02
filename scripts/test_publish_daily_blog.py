@@ -99,6 +99,7 @@ class PublishDailyBlogTests(unittest.TestCase):
         )
         self.assertIn("A &lt;safe&gt; change &amp; launch", page)
         self.assertIn("Keep &lt;script&gt; text as content.", page)
+        self.assertNotIn("/store.html", page)
 
     def test_explicit_slug_preserves_existing_article_url_after_title_change(self):
         post = {

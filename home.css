@@ -48,11 +48,10 @@
 .daily p { margin-top: 4px; font-size: 19px; font-weight: 550; line-height: 1.4; }
 .daily .button { flex: none; }
 
-.more { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 20px; margin-top: 34px; }
+.more { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; margin-top: 34px; }
 .more a { color: var(--ink); text-decoration: none; }
 .more-art { display: block; height: 230px; overflow: hidden; border-radius: 12px; background: #eaf0e3; }
 .more-art img, .more-art svg { display: block; width: 100%; height: 100%; object-fit: cover; }
-.more-art .contain { padding: 14px; object-fit: contain; }
 .more h3 { margin-top: 16px; font-size: 20px; }
 .more a:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .more p { margin-top: 5px; color: var(--muted); font-size: 15px; }
