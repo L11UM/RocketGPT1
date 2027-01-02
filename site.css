@@ -15,7 +15,7 @@
   --danger: #a5311d;
   --focus: #2c5a3b;
   --shadow: 0 10px 34px rgba(28, 54, 36, .1);
-  --font: Arial, Helvetica, sans-serif;
+  --font: Arial, Helvetica, sans-serif; /* Shared public-site typeface. */
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --page: 1160px;
 }
